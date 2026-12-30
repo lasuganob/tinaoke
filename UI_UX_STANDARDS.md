@@ -190,7 +190,7 @@ Show a clear message for declined, expired, offline or unsupported displays. Let
 | Countdown | Locked announced singer name/color, song title, next reservation if available, large remaining seconds (3–10, default 5). |
 | Loading | Full-viewport player with native loading feedback. |
 | Playing | Only the official YouTube player fills the viewport. Hide room and singer details, next song and app banners. Never overlay or crop the player. |
-| Paused/buffering | Keep the same full-viewport player and its native state indicators; never advance merely on either event. |
+| Paused/buffering | Keep the same full-viewport player with YouTube controls and keyboard shortcuts disabled. Host Playback shows TV readiness and locally observed buffering duration; never advance merely on either event. |
 | Scoring | Five-second score reveal with singer/song, next reservation when available, entertainment-only label, optional celebration sound. |
 | Error | Song failure reason when safe; host retry or confirm skip; absent-host auto-skip exception shows timer only when authoritative duration/state established. |
 | Recovery | Display interruption; preserve queue and require restart/skip decision. |

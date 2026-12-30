@@ -62,7 +62,7 @@ One room playback row: phase, sequence_running, current_reservation_id (nullable
 | any active phase | owner close room | CLOSED atomically per room_lifecycle.md; stop command best effort, revoke epoch |
 | any | stale attempt/epoch/generation or invalid event | reject/no state change |
 
-Server never transitions on a local timer alone; due request must satisfy database time and phase/epoch guards. Initial local user activation may be necessary (BLOCKED); display local activate is not permission to independently choose video or change queue. Pause/resume actual external controls by user may report state; policy for native controls and event mapping must be validated G03; don't obscure official controls. Natural end only accepted from a started attempt in listed phases, never loading/countdown.
+Server never transitions on a local timer alone; due request must satisfy database time and phase/epoch guards. Initial local user activation may be necessary (BLOCKED); display local activate is not permission to independently choose video or change queue. The TV hides transport controls and disables player keyboard shortcuts. Continue reporting actual pause and resume events from the browser. Verify hardware keys under G03. Natural end only accepted from a started attempt in listed phases, never loading/countdown.
 
 ## 3. Control eligibility (P17)
 

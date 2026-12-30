@@ -18,7 +18,7 @@ Developer policies require applicable data refresh/delete rules; official policy
 - Translate onReady (ready, not started), onStateChange (playing/paused/buffering/ended), onError, onAutoplayBlocked to typed event with room/epoch/generation/attempt/event ID. A matching confirmed start+ENDED only natural completion. Ignore stale callbacks on unmount/next load/transfer; cleanup player safely.
 - Autoplay blocked -> BLOCKED + visible local activation; no forced mute workaround or assumption remote user action unlocks TV. Preserve current.
 - Provider error code details reviewed in official IFrame API reference; verify current documented codes and classify per P12. Invalid/unavailable/not embeddable may be song-specific, environment/config/network errors are not automatically song failure. Never auto-skip unknown outage.
-- Commands load/play/pause/restart/clear use supported methods; actual ack/observations only. Never infer end from elapsed duration, ads, buffering or pause. Clear gate before next load; official controls remain accessible.
+- Commands load/play/pause/restart/clear use supported methods; actual ack/observations only. Never infer end from elapsed duration, ads, buffering or pause. Clear gate before next load; use the documented controls=0 and disablekb=1 parameters for presentation-only playback. Never cover the iframe or interfere with ads.
 - No guaranteed access to raw audio/melody or scoring data. Celebration sound between songs from original/authorized asset outside official player, no overlap.
 
 ## POC and operational gates

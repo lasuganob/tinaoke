@@ -90,6 +90,11 @@ export async function testPlayback({ c, observer, room, owner, singer, sync, fir
   assert.equal((await due()).type,"LOAD");
   assert.ok((await event("ENDED")).error);
   assert.ok((await event("PLAYING")).ok);
+  const playing = await read();
+  assert.ok((await event("BUFFERING")).ok);
+  assert.equal((await read()).phase,"BUFFERING");
+  assert.ok((await event("PLAYING")).ok);
+  assert.deepEqual(await read(), playing);
   const native = { context: await read(), request: randomUUID() };
   assert.ok((await display("PAUSED",native)).ok);
   assert.ok((await display("PAUSED",native)).ok);

@@ -4,6 +4,14 @@ All notable specification and, once authorized, implementation changes are docum
 
 ## [Unreleased]
 
+### Fixed
+
+- A singing host now sees one Stop playback button in Manage. Stop my song remains available in the singer view.
+
+### TV controls and buffering
+
+- Hid the embedded control bar and disabled YouTube keyboard shortcuts. Host Playback now shows TV connection state and elapsed buffering observed on the host device.
+
 ### Immersive TV playback
 
 - The player fills the browser viewport during songs. Room and queue details return between songs. Blocked autoplay keeps a separate Play on TV button below the player.

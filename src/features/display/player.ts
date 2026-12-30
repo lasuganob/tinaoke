@@ -9,7 +9,7 @@ interface Player {
 interface YouTube {
   Player: new (element: HTMLElement, config: {
     width: string; height: string; videoId: string;
-    playerVars: { origin: string; autoplay: 1; controls: 1; playsinline: 1 };
+    playerVars: { origin: string; autoplay: 1; controls: 0; disablekb: 1; playsinline: 1 };
     events: {
       onStateChange(event: { data: number }): void;
       onError(event: { data: number }): void;
@@ -50,7 +50,7 @@ export function mountPlayer(api: YouTube, slot: HTMLElement, video: string, repo
   slot.replaceChildren(target);
   return new api.Player(target, {
     width: "100%", height: "100%", videoId: video,
-    playerVars: { origin: location.origin, autoplay: 1, controls: 1, playsinline: 1 },
+    playerVars: { origin: location.origin, autoplay: 1, controls: 0, disablekb: 1, playsinline: 1 },
     events: {
       onStateChange({ data }) {
         if (data === 1) report("PLAYING");

@@ -204,7 +204,7 @@ Before approval, show the room code and “Waiting for host approval”. Show re
 | TV-02 | Announcement/countdown | Committed singer name/color, song title, next reservation if available and large authoritative remaining seconds | 3–10 sec, default 5; priority cannot replace singer |
 | TV-03 | Loading | Full-viewport player loading | Confirm actual playback; no fake progress or advance |
 | TV-04 | Playing | Only the official player fills the viewport, with no app header, footer or overlay | Actual confirmed end, stop/skip or interpreted error |
-| TV-05 | Paused | Keep the full-size player with native pause controls | Resume or authorized action; no advance on pause |
+| TV-05 | Paused | Keep the full-size player with transport controls on the host device | Resume or authorized action; no advance on pause |
 | TV-06 | Buffering | Keep the full-size player with native buffering feedback | Wait/recover; buffering alone not completion |
 | TV-07 | Score reveal | Large stored integer score, singer/song, next reservation if available, entertainment-only label, optional sound | 5 seconds; then next or idle; eligibility/timer details TBD-010/018 |
 | TV-08 | Song error | Safe error reason, waiting for host retry/skip | With host present require decision; absent-host timeout exception only after policy resolved |

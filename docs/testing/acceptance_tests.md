@@ -97,8 +97,8 @@ Run `node tests/display.mjs` on Node 24 for the simulated player and the Postgre
 
 - Open `/room/WWRUSD/display` using an active room’s actual code. Verify waiting on the TV and an owner-only request with device hints and time. Decline and retry. Approve the new request and verify automatic connection, readiness and explicit Start.
 - Copy the same URL to a second browser. Verify no private data or playback access while pending. Test expiry, wrong-room and non-owner decisions, duplicate approvals, host reconnect, closure and stale browser proof. Declining replacement must preserve the current TV. Confirming transfer must fence old events and hold unfinished playback for recovery.
-- Check the join QR on a phone, remote focus, full screen fallback, text readability, player controls, unobstructed ads and initial activation. Use only authorized media.
-- Confirm explicit host Start, countdown, loading, pause/resume from host and player, buffering, autoplay block, natural end, score and next song. Verify Stop, Skip, Restart and empty queue behavior.
+- Check the join QR on a phone, remote focus, full screen fallback, text readability, hidden transport controls, disabled player keyboard shortcuts, unobstructed ads and initial activation. Use only authorized media.
+- Confirm explicit host Start, countdown, loading, host pause/resume, buffering, autoplay block, natural end, score and next song. Verify Stop, Skip, Restart and empty queue behavior.
 - Test removal, host disconnect, private or unavailable videos, retry, network loss past lease expiry, standby, reload, room closure and transfer. Confirm the old player stops and late callbacks cannot advance playback.
 
 ## Phase 11 playback checks
@@ -132,3 +132,12 @@ Approve one display and verify Playback shows its browser hint. Open another req
 - At 1280x720 and 1920x1080, check idle join QR, room code, next reservation and optional fullscreen. Verify countdown and enabled score reveal show the current and upcoming turns. Repeat with no next reservation.
 - Confirm the iframe matches the viewport during loading, playing, pause and buffering without page scroll, overlays or clipped controls. Verify the frame stays mounted through pause and resume. Allow native letterboxing.
 - Block autoplay and confirm Play on TV is reachable below the player. After activation, verify the player fills the viewport again. Check loss of connectivity, lease expiry and recovery on the target TV.
+
+## Presentation-only display
+
+- Verify host playback commands and current singer Stop my song. Test remote volume, initial activation and fullscreen. Record any Android TV media buttons still handled by the OS or browser.
+- Observe a buffering event on Manage. The local timer starts while the TV is ready, clears on resume and resets for a later stall. Confirm no automatic restart, skip or score. Compare with loss of the display lease.
+
+## Singing host stop controls
+
+When the host is singing, verify Manage shows exactly one Stop playback button and the singer view shows only Stop my song. Cancel each confirmation and verify playback continues.

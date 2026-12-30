@@ -23,6 +23,25 @@ const prompts: Partial<Record<Command["action"], string>> = {
   RESTART: "Restart this song from the beginning?",
 };
 
+// This measures what the host has observed, never a playback deadline.
+function BufferingDuration() {
+  const [seconds, setSeconds] = useState(0);
+  useEffect(() => {
+    const start = performance.now();
+    const timer = window.setInterval(() => {
+      setSeconds(Math.floor((performance.now() - start) / 1000));
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  return (
+    <p className="text-sm text-muted-foreground">
+      Waiting for YouTube to resume. Observed here for{" "}
+      <span className="tabular-nums">{seconds}s</span>.
+    </p>
+  );
+}
+
 export function PlaybackControls({ room, view, manage }: {
   room: string;
   view: PlaybackView;
@@ -101,9 +120,14 @@ export function PlaybackControls({ room, view, manage }: {
       </div>
       {view.title && <p className="wrap-anywhere">{view.title}</p>}
       <p className="text-sm text-muted-foreground" role="status">
-        {phase} · {ready ? "Display ready" : "Waiting for a ready display"}
+        {phase === "BUFFERING" ? "Buffering" : phase} · {ready
+          ? "TV connected"
+          : view.occupied ? "Waiting for TV readiness" : "TV disconnected"}
         {command && " · Waiting for player confirmation"}
       </p>
+      {phase === "BUFFERING" && ready && (
+        <BufferingDuration key={attempt ?? context.generation} />
+      )}
       {phase === "ERROR" && <p>Video unavailable. {2 - view.retries} retries left. Skip to move on.</p>}
       {phase === "BLOCKED" && <p>Activate playback on the display.</p>}
       {phase === "RECOVERY" && <p>
@@ -135,7 +159,7 @@ export function PlaybackControls({ room, view, manage }: {
         </div>)}
       </section>}
     </>}
-    {view.canStop && button("STOP_MINE", "Stop my song")}
+    {!manage && view.canStop && button("STOP_MINE", "Stop my song")}
     <div role="status" className="text-sm">
       {busy ? "Sending…" : message}
       {retry && <Button variant="outline" onClick={() => send(retry)}><RefreshCw aria-hidden="true" /> Retry request</Button>}

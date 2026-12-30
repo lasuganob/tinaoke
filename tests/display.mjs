@@ -64,7 +64,9 @@ globalThis.window = {
     constructor(element, config) {
       loads++;
       callbacks = config.events;
-      assert.equal(config.playerVars.controls, 1);
+      assert.equal(config.playerVars.controls, 0);
+      assert.equal(config.playerVars.disablekb, 1);
+      assert.equal(config.playerVars.playsinline, 1);
     }
     playVideo() { callbacks.onStateChange({ data: 1 }); }
     pauseVideo() { callbacks.onStateChange({ data: 2 }); }
@@ -138,8 +140,18 @@ try {
   assert.equal(loads,1);
   callbacks.onStateChange({ data: 1 });
   await waitFor(() => calls.includes("PLAYING"));
+  callbacks.onStateChange({ data: 3 });
+  await waitFor(() => view.data?.context.phase === "BUFFERING");
+  callbacks.onStateChange({ data: 1 });
+  await waitFor(() => view.data?.context.phase === "PLAYING");
+  assert.equal(loads,1);
+  assert.equal(destroyed,0);
+  assert.ok(!calls.includes("ENDED"));
   command("PAUSE","PLAYING");
-  await waitFor(() => calls.includes("PAUSED"));
+  await waitFor(() => view.data?.context.phase === "PAUSED");
+  command("RESUME","PAUSED");
+  await waitFor(() => view.data?.context.phase === "PLAYING");
+  assert.equal(loads,1);
   state.context.generation = "2";
   state.context.attempt = null;
   command("CLEAR","CLEARING");

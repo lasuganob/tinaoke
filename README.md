@@ -64,6 +64,10 @@ Once the display is connected and a song is queued, choose **Start**. The TV ann
 
 ### 4. Manage the session
 
+Use the host device for playback controls. The TV hides YouTube's control bar and disables player keyboard shortcuts. Use the remote for volume, fullscreen while idle, or **Play on TV** if prompted. Some TV browsers handle hardware media buttons separately.
+
+If the song stalls, check **Playback**. **Buffering** with **TV connected** means the player reported buffering while the display was still registered as ready. The timer starts when this page observes buffering. Give YouTube time to resume. **TV disconnected** means the room has no active display connection. Check the TV browser and network before reconnecting.
+
 **Playback** shows the connected browser and platform when available. This estimate can be shared by multiple devices. Use the request time to help identify the screen before approving a transfer.
 
 You can reorder or remove pending songs. Once a countdown begins, that turn is locked in. Changes to countdown, scoring, or celebration sound apply to future turns.
