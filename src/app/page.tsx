@@ -35,7 +35,7 @@ export default function HomePage() {
           {APP_NAME}
         </h1>
         <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-muted-foreground sm:text-base">
-          Private-gathering karaoke powered by official YouTube playback. Host
+          Private-gathering Tinaoke powered by official YouTube playback. Host
           a session or join a room with your code — no guest account required.
         </p>
 

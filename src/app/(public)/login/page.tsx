@@ -37,7 +37,7 @@ export default function LoginPage({ searchParams }: LoginPageProps) {
   return (
     <AuthCard
       title="Host sign in"
-      description="Sign in with your registered email and password to manage your karaoke room."
+      description="Sign in with your registered email and password to manage your Tinaoke room."
       footer={
         <>
           Need a host account?{" "}

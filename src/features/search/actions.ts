@@ -6,7 +6,7 @@ import { getRoomShell } from "@/features/singers/server";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import {
   fetchYouTubeVideosByIds,
-  searchYouTubeKaraoke,
+  searchYouTubeTinaoke,
   type YouTubeApiResult,
   type YouTubeVideoItem,
 } from "@/lib/youtube/client";
@@ -33,7 +33,7 @@ const inFlightSearches = new Map<
 
 function buildCacheKey(normalizedQuery: string): string {
   const hash = createHash("sha256")
-    .update(`v1|karaoke|${normalizedQuery.toLowerCase()}`, "utf8")
+    .update(`v1|Tinaoke|${normalizedQuery.toLowerCase()}`, "utf8")
     .digest("hex");
   return `yt_search:${hash}`;
 }
@@ -162,7 +162,7 @@ export async function searchSongsAction(
   // 3) Coalesce identical concurrent live searches.
   let promise = inFlightSearches.get(cacheKey);
   if (!promise) {
-    promise = searchYouTubeKaraoke(parsed.data.query).finally(() => {
+    promise = searchYouTubeTinaoke(parsed.data.query).finally(() => {
       inFlightSearches.delete(cacheKey);
     });
     inFlightSearches.set(cacheKey, promise);
@@ -188,7 +188,7 @@ export async function searchSongsAction(
     p_cache_key: cacheKey,
     p_normalized_request: {
       query: parsed.data.query.toLowerCase(),
-      appendKaraoke: true,
+      appendTinaoke: true,
       videoEmbeddable: true,
     },
     p_results: apiResult.data,

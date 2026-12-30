@@ -1,10 +1,10 @@
-# Karaoke Application — UI/UX Standards
+# Tinaoke Application — UI/UX Standards
 
 Version: 0.2.0 | Status: Consolidated draft | Date: 2026-12-30
 
 ## 1. Purpose and authority
 
-Define a consistent, accessible, modern entertainment experience for the karaoke application across public pages, host management, singer remote and TV display.
+Define a consistent, accessible, modern entertainment experience for the Tinaoke application across public pages, host management, singer remote and TV display.
 
 Approved owner choices are binding as product direction. Exact tokens, typography, layout values, routes, component details and state-specific behaviors marked **proposed** are draft standards for review, not approved implementation parameters. MUST/MUST NOT expresses approved behavior or essential integrity/accessibility constraints; SHOULD is a proposed practice; TBD is unresolved. See [decision register](docs/product/decision_register.md), [requirements](docs/product/requirements.md) and [feature scope](docs/product/feature_scope.md). Do not implement domain logic from UI examples or use this document to expand Phase 0.
 

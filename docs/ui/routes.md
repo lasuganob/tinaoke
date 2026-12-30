@@ -1,4 +1,4 @@
-# Karaoke Application — Route and Navigation Specification
+# Tinaoke Application — Route and Navigation Specification
 
 Version: 0.2.0 | Status: Proposed route contract for owner review | Date: 2026-12-30
 

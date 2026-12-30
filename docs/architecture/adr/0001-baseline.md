@@ -3,7 +3,7 @@
 Status: Proposed for owner review | Version: 0.3.0
 
 ## Context
-Private-gathering multi-device karaoke, one active owner room and authorized TV executor, official YouTube APIs, realtime reservations, entertainment scoring. Product choices in decision_register.md are approved; engineering proposals P01–P21 are not.
+Private-gathering multi-device Tinaoke, one active owner room and authorized TV executor, official YouTube APIs, realtime reservations, entertainment scoring. Product choices in decision_register.md are approved; engineering proposals P01–P21 are not.
 
 ## Decisions proposed
 - Next.js App Router + Supabase Postgres/Auth/Realtime, approved intended stack. Keep modules feature-oriented and React state simple.

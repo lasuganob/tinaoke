@@ -87,7 +87,7 @@ async function JoinContent({ searchParams }: JoinPageProps) {
 export default function JoinPage({ searchParams }: JoinPageProps) {
   return (
     <AuthCard
-      title="Join a karaoke room"
+      title="Join a Tinaoke room"
       description="Enter the 6-character room code (or scan the QR), pick a unique name, and choose your color. No account needed."
       footer={
         <>

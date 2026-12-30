@@ -1,4 +1,4 @@
-export const APP_NAME = "Karaoke App";
+export const APP_NAME = "Tinaoke App";
 
 /**
  * Approved room defaults (decision_register.md UX26, UX36-38, UX49, BR09, P14).

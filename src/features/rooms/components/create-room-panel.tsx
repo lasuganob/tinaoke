@@ -30,7 +30,7 @@ export function CreateRoomPanel({
   return (
     <section className="rounded-2xl border border-border bg-surface p-6">
       <h2 className="font-display text-lg font-semibold text-foreground">
-        Create a karaoke room
+        Create a Tinaoke room
       </h2>
       <p className="mt-1 text-sm text-muted-foreground">
         Enter a room name. Every new room starts with default settings (
@@ -81,7 +81,7 @@ export function CreateRoomPanel({
             maxLength={ROOM_DEFAULTS.roomNameMaxLength}
             defaultValue={state.name}
             disabled={disabled || pending}
-            placeholder="Friday Night Karaoke"
+            placeholder="Friday Night Tinaoke"
             aria-invalid={Boolean(state.fieldErrors?.name)}
             aria-describedby={
               state.fieldErrors?.name ? "create-room-name-error" : undefined

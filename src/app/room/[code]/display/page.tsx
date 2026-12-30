@@ -3,7 +3,7 @@ import { TvScreen } from "@/features/display/screen";
 import { codeSchema } from "@/features/display/protocol";
 
 export const metadata = {
-  title: "Karaoke TV",
+  title: "Tinaoke TV",
   robots: { index: false, follow: false },
   referrer: "strict-origin-when-cross-origin" as const,
 };

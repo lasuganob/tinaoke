@@ -1,4 +1,4 @@
-# Karaoke Application — User Flows
+# Tinaoke Application — User Flows
 
 Version: 0.2.0 | Status: Draft interaction flows for owner review | Date: 2026-12-30
 

@@ -182,7 +182,7 @@ export function SongSearchClient({ roomCode }: SongSearchClientProps) {
         activeState.results.length === 0 ? (
           <EmptyPanel
             icon={<Music2 className="size-5" />}
-            title="No matching karaoke videos"
+            title="No matching Tinaoke videos"
             description="Try a different song title or paste a direct YouTube URL."
           />
         ) : (
@@ -246,7 +246,7 @@ export function SongSearchClient({ roomCode }: SongSearchClientProps) {
       ) : (
         <EmptyPanel
           icon={<Search className="size-5" />}
-          title="Find a karaoke song"
+          title="Find a Tinaoke song"
           description="Search by song title or artist using the official YouTube catalog, or paste a YouTube video link."
         />
       )}

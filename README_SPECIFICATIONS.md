@@ -1,4 +1,4 @@
-# Karaoke Application — Specification Package
+# Tinaoke Application — Specification Package
 
 Use IMPLEMENTATION_GUIDELINES.md and AGENTS.md for the current reading order. The owner-approved TV connection uses `/room/[code]/display` with explicit host approval for each new browser. This specification update does not implement the change. See docs/architecture/display_ownership.md for the flow and remaining security decisions.
 

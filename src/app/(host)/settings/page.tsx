@@ -26,7 +26,7 @@ async function SettingsContent() {
           Account settings
         </h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Host account details are separate from per-room karaoke settings.
+          Host account details are separate from per-room Tinaoke settings.
         </p>
       </div>
 

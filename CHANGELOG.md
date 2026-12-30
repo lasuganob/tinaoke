@@ -4,6 +4,10 @@ All notable specification and, once authorized, implementation changes are docum
 
 ## [Unreleased]
 
+### Progressive Web App
+
+- Added standalone installation, app icons, host and join shortcuts, and a connection notice for failed page loads. Live room actions and video remain online-only.
+
 ### Phase 15 session history
 
 - Added owner-only closed session list and read-only details through migration 0013. The dashboard links to recent sessions and the complete list. History preserves reservation outcomes and stored scores when provider details expire.
@@ -57,7 +61,7 @@ All notable specification and, once authorized, implementation changes are docum
   - Verified live Supabase `/auth/v1/health` returned `HTTP 200` using `.env.local` (credentials moved from `.env.example` to git-ignored `.env.local`, `.env.example` restored to empty placeholders).
 - **Phase 1 — Universal UI foundation:**
   - Configured approved dark-only violet/pink P08 semantic tokens, `Geist` (`--font-sans`) and `Outfit` (`--font-display`) fonts, focus-visible ring, and `prefers-reduced-motion` rules in [globals.css](src/app/globals.css) and [layout.tsx](src/app/layout.tsx).
-  - Added [theme.ts](src/config/theme.ts) (working name `"Karaoke App"`, approved room defaults, 12-color singer palette) and [parameters.ts](src/config/parameters.ts) (approved P01–P21 and schema timing constants).
+  - Added [theme.ts](src/config/theme.ts) (working name `"Tinaoke App"`, approved room defaults, 12-color singer palette) and [parameters.ts](src/config/parameters.ts) (approved P01–P21 and schema timing constants).
   - Added accessible reusable primitives: [singer-badge.tsx](src/components/shared/singer-badge.tsx), [status-pill.tsx](src/components/shared/status-pill.tsx), [state-panels.tsx](src/components/shared/state-panels.tsx), and [confirm-dialog.tsx](src/components/shared/confirm-dialog.tsx).
   - Updated [page.tsx](src/app/page.tsx) to showcase the dark-only UI foundation without adding Phase 5+ routes or speculative features.
 - **Phase 3 — Supabase connection boundary:**

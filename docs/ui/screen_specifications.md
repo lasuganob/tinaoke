@@ -1,4 +1,4 @@
-# Karaoke Application — Screen Specifications
+# Tinaoke Application — Screen Specifications
 
 Version: 0.2.0 | Status: Draft screens for owner review | Date: 2026-12-30
 

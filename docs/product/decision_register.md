@@ -1,4 +1,4 @@
-# Karaoke Application — Decision Register
+# Tinaoke Application — Decision Register
 
 Version: 0.2.0 | Status: Consolidated draft | Date: 2026-12-30
 
@@ -198,7 +198,7 @@ Record new owner decisions with ID, date, status, exact selection and affected d
 
 ### Recorded approvals (2026-12-30)
 
-- **Phase 1 (P08/TBD-008, P20/TBD-020):** Approved dark-only violet/pink semantic tokens, Geist/Outfit typography, 12-color singer palette, and working name `"Karaoke App"`.
+- **Phase 1 (P08/TBD-008, P20/TBD-020):** Approved dark-only violet/pink semantic tokens, Geist/Outfit typography, 12-color singer palette, and working name `"Tinaoke App"`.
 - **Phase 2 (G01, G03, G06, G08):** Explicitly deferred until target Smart TV hardware and official YouTube API credentials are available. No device/policy evidence claimed.
 - **Phase 3:** Authorized existing Supabase test project connection (owner configures `.env.local` with URL and publishable key).
 - **Phase 4 (P01–P21 & schema timings):** Approved P01–P21 as documented in [implementation_parameters.md](implementation_parameters.md) (including **P12** circuit breaker after 3 consecutive song-specific failures, max 2 manual retries per reservation chain, and `failed` terminal outcome for error skips, amending BR04), plus 30s playback command deadline, 2-minute duplicate challenge expiry, 5-minute legacy pending transfer window (new requests follow P04), and `text CHECK` constraints for local SQL migration files (no remote push).

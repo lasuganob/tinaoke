@@ -49,7 +49,7 @@ export function TvScreen({ code }: { code: string }) {
   const action = "rounded-xl bg-primary-action px-6 py-3 text-xl font-semibold text-white focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-white";
   return <main className="flex min-h-screen flex-col gap-[2vh] bg-background px-[4vw] py-[3vh] text-[clamp(1rem,1.6vw,2rem)] text-foreground">
     <header className="flex flex-wrap items-center justify-between gap-3">
-      <span className="flex items-center gap-3 font-display font-bold"><Mic2 className="text-primary" />{data?.room || "Karaoke TV"}</span>
+      <span className="flex items-center gap-3 font-display font-bold"><Mic2 className="text-primary" />{data?.room || "Tinaoke TV"}</span>
       {view.offline && <span role="alert" className="flex items-center gap-2"><WifiOff /> Reconnecting…</span>}
       {data && <span className="font-mono tracking-widest">{code}</span>}
     </header>

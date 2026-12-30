@@ -112,3 +112,9 @@ Run the standalone suite in supabase/README.md. The queue harness imports playba
 - Open two management tabs. Close one and verify presence persists. Close both, leaving a host singer view open. After 30 seconds plus the next access check, expect Host away. Reopen management and verify recovery.
 - Remove a singer while offline and reconnect. Verify protected content disappears and further edits fail. Repeat for closure and sign-out. Verify an unrelated account cannot read notices or snapshots.
 - Record actual delivery and recovery timings. Polling can mask a broken publication, so verify WebSocket delivery independently.
+
+## Progressive Web App checks
+
+- Open the production build over HTTPS or localhost. Verify the manifest, icons and standalone launch at the home screen. Test installation on target phones.
+- After the worker takes control, disconnect and reload a room URL. Expect a generic connection notice without prior room data. Reconnect and retry the same URL. Verify the server checks membership again.
+- Run node tests/pwa.mjs to check worker request handling. Confirm no API writes, auth callbacks or YouTube requests receive the fallback.

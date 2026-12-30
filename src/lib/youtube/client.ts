@@ -177,10 +177,10 @@ export async function fetchYouTubeVideosByIds(
 
 /**
  * Official YouTube Data API v3 explicit search (MEDIA-002).
- * Transparently appends "karaoke" when missing and filters type=video,
+ * Transparently appends "Tinaoke" when missing and filters type=video,
  * videoEmbeddable=true (embeddability filter does not guarantee playback).
  */
-export async function searchYouTubeKaraoke(
+export async function searchYouTubeTinaoke(
   rawQuery: string,
 ): Promise<YouTubeApiResult<YouTubeVideoItem[]>> {
   const env = getYouTubeApiKey();
@@ -193,9 +193,9 @@ export async function searchYouTubeKaraoke(
   }
 
   const lower = rawQuery.toLowerCase();
-  const effectiveQuery = lower.includes("karaoke")
+  const effectiveQuery = lower.includes("Tinaoke")
     ? rawQuery
-    : `${rawQuery} karaoke`;
+    : `${rawQuery} Tinaoke`;
 
   const url = new URL(`${YOUTUBE_API_BASE}/search`);
   url.searchParams.set("part", "snippet");

@@ -1,10 +1,10 @@
-# Karaoke Application — Product Requirements
+# Tinaoke Application — Product Requirements
 
 Version: 0.2.0 | Status: Consolidated draft | Date: 2026-12-30
 
 ## 1. Purpose and governance
 
-Build an original browser-based karaoke experience for private gatherings, particularly casual family and friends' videoke sessions. A registered host creates a temporary room, singers join from phones, and one authorized television display executes official YouTube playback. Participants reserve and prioritize songs while performances continue. The experience includes playful, non-performance-based scoring and retained session history.
+Build an original browser-based Tinaoke experience for private gatherings, particularly casual family and friends' videoke sessions. A registered host creates a temporary room, singers join from phones, and one authorized television display executes official YouTube playback. Participants reserve and prioritize songs while performances continue. The experience includes playful, non-performance-based scoring and retained session history.
 
 This document records approved product behavior, not a production implementation authorization. MUST/MUST NOT identify binding product requirements or necessary safeguards; SHOULD identifies a proposed engineering or interaction convention; TBD and validation gates are unresolved. The [decision register](decision_register.md) is authoritative for owner selections. [Feature scope](feature_scope.md) governs phase boundaries; [UI/UX standards](../../UI_UX_STANDARDS.md) governs presentation. Future domain and architecture contracts must resolve TBDs before dependent production work. The original IMPLEMENTATION_GUIDELINES.md v0.1.0 is not rewritten by this package; superseded recommendations must not be implemented.
 

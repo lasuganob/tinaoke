@@ -1,10 +1,10 @@
-# Karaoke Application — Feature Scope and Delivery Boundaries
+# Tinaoke Application — Feature Scope and Delivery Boundaries
 
 Version: 0.2.0 | Status: Consolidated draft | Date: 2026-12-30
 
 ## 1. Scope control
 
-The approved target is a private-gathering karaoke web application, not an exact clone of an existing product. This file defines eventual scope and proposed incremental delivery, not permission to begin coding. See [decision register](decision_register.md) for exact owner decisions and [requirements](requirements.md) for functional contracts. A feature may be approved in concept but blocked until related TBDs and technical gates are resolved.
+The approved target is a private-gathering Tinaoke web application, not an exact clone of an existing product. This file defines eventual scope and proposed incremental delivery, not permission to begin coding. See [decision register](decision_register.md) for exact owner decisions and [requirements](requirements.md) for functional contracts. A feature may be approved in concept but blocked until related TBDs and technical gates are resolved.
 
 The user's current development preference is **start with the base template only, then proceed step by step**. Do not install integrations or implement features in the base-template phase. This documentation task creates no application code and does not confirm the state of the user's actual repository.
 
@@ -27,6 +27,7 @@ The user's current development preference is **start with the base template only
 | Entertainment scoring | In target | Approved 70–100 weights, default on, host toggle, 5-second reveal, optional celebration sound default on, no leaderboard; TBD-010, G08. |
 | Room history | In target | Retained songs, singers and scores; permanently closed read-only, cancelled pending records retained; TBD-019. |
 | External microphone/speaker | User-provided setup | No app microphone capture, mixing or pitch analysis. |
+| Progressive Web App | In target | Standalone installation, browser shortcuts and offline connection notice. |
 | Wake lock/fullscreen | Progressive enhancement, proposed | Only where compatible; no background playback guarantees. G08. |
 
 ## 3. Explicit exclusions and deferrals
@@ -39,7 +40,7 @@ Outside approved product scope:
 - Voting, fairness rotation, priority quotas, per-singer reservation count caps, recommendation engines.
 - Automatic room expiry, automatic seven-day room deletion, reopening old rooms, multi-room hosting, concurrent active display execution.
 - Device-pairing-code flow as primary UI, phone mirroring/HDMI as required target methods (older proposal superseded).
-- Native mobile apps, browser push notifications, full PWA/offline support. Additional features require explicit scope change.
+- Native mobile apps, browser push notifications, offline room operations and media caching. Additional features require explicit scope change.
 
 The scoring method is entertainment only, and ads are accepted; browser ad blockers are external and not guaranteed.
 

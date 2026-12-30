@@ -1,4 +1,4 @@
-# AGENTS.md — Karaoke Application
+# AGENTS.md — Tinaoke Application
 
 ## Current authority
 Read IMPLEMENTATION_GUIDELINES.md first, then the documents it references for the requested phase. Owner decisions in docs/product/decision_register.md are approved; docs/product/implementation_parameters.md P01–P21 are **proposed**. Do not infer that precise proposed parameters, schema or route choices are approved. Current initial code scope is base template only unless owner explicitly requests a later phase. Documentation requests do not authorize application changes.
