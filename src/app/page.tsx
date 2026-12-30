@@ -36,8 +36,7 @@ export default function HomePage() {
         </h1>
         <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-muted-foreground sm:text-base">
           Private-gathering karaoke powered by official YouTube playback. Host
-          accounts are active; room creation and singer join flows arrive in
-          Phases 6 and 7.
+          a session or join a room with your code — no guest account required.
         </p>
 
         <div className="mt-7 flex flex-col items-center justify-center gap-3 sm:flex-row">
@@ -55,10 +54,10 @@ export default function HomePage() {
             <HostActionLink />
           </Suspense>
           <Link
-            href="/register"
+            href="/join"
             className="inline-flex min-h-11 items-center justify-center rounded-lg border border-border bg-background px-5 text-sm font-medium text-foreground transition-colors hover:bg-surface-elevated"
           >
-            Create host account
+            Join a room
           </Link>
         </div>
       </section>

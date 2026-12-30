@@ -2,6 +2,10 @@
 
 Version: 0.3.0 | Status: Proposed architecture; G05 pending
 
+## Phase 10 local implementation
+
+The owner approved P02 and the server-clock portion of P18 for this phase. Active room screens subscribe to filtered room notices and compare revisions through room_sync. The existing authorized server components reload via router.refresh on subscription, newer revisions and foreground recovery. A 10-second access check also catches missed notices and revocation when RLS suppresses the last event. Only management tabs supply a heartbeat UUID. Closing a tab stops its heartbeat and database freshness expires after 30 seconds. Background throttling can cause an away indication. No playback transitions or scheduled reconciler run here. G05 and G07 still require live evidence.
+
 ## Consistency model
 Canonical Postgres room changes serialized by room lock. room_revision monotonically increases per accepted material state transaction; queue_version only pending order/membership change. Use a single minimal room revision-notice record/topic; server-authorized subscription for owner/member; display receives through separately authorized polling or private channel if validated. No secret/full protected row broadcast. Prefer minimal notifications then role-scoped snapshot. PostgreSQL Changes/Realtime authorization verify current docs and actual RLS tests; notices not trusted as authority. See [schema](../database/schema.md), [business logic](../domain/business_logic.md).
 

@@ -2,6 +2,14 @@
 
 Version: 0.3.0 | Status: Validation required (G01/G03/G04/G08)
 
+## Local Phase 12 implementation
+
+The owner approved the local route and manual server secret setup, with hardware tests deferred. Host management issues a single-use fragment at /room/[code]/display. The client scrubs it before calling /api/display. The POST handler requires same-origin HTTPS and exchanges it for a Secure, HttpOnly, SameSite=Strict host cookie scoped by room code and display instance. Credentials and service secrets stay out of client JSON responses. The instance ID is a routing value, never sufficient for access. Web Locks prevent concurrent use of a resumed tab session. Browsers without Web Locks require a new link on reload.
+
+The authorized display checks commands approximately once a second and requests a heartbeat every ten seconds. Database time governs phase changes. The local countdown is presentation only. The lease watchdog removes the iframe when authority expires. Reload without a current load command cannot recreate an interrupted performance. Recovery requires the host. Player error 100 maps to unavailable, 101/150 to embedding denied, and other errors to recovery. Autoplay blocking exposes a local Play on TV action. Native state changes are accepted only for the current started attempt. No ad manipulation or player overlays.
+
+The room QR contains only the public singer join URL. The stored score is shown with an entertainment label. Phase 13 adds an optional Web Audio sparkle. Native Cast remains deferred. See supabase/README.md for setup. Browser compatibility and the real event sequence remain unverified.
+
 ## Target experience
 Direct authorized display URL, independent landscape display shell and official YouTube player. Host manages from phone or desktop; singer navigation never overlays TV player. External mic/speaker independent, no mic access. Browser-level ads accepted; external ad blockers not a dependency or guarantee.
 

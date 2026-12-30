@@ -1,14 +1,19 @@
 import "server-only";
 
 import { createServerClient } from "@supabase/ssr";
+import { io } from "next/cache";
 import { cookies } from "next/headers";
 import { requireSupabasePublicEnv } from "@/lib/env/supabase";
 
 /**
  * Creates a request-scoped server Supabase client bound to Next.js cookies.
  * Uses only the public/publishable key so RLS and RPC actor checks apply.
+ *
+ * Calls `await io()` so Next.js 16.5 Cache Components / Partial Prefetching
+ * treats internal auth clock reads (`Date.now()`) as request-time work.
  */
 export async function createSupabaseServerClient() {
+  await io();
   const { url, publishableKey } = requireSupabasePublicEnv();
   const cookieStore = await cookies();
 

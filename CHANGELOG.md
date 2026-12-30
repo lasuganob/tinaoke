@@ -5,6 +5,35 @@ All notable specification and, once authorized, implementation changes are docum
 ## [Unreleased]
 
 ### Added
+- **Phase 13 - Entertainment scores**
+  - Added migration 0011 with uniform integer selection inside the approved bands, private active-room score lists and the captured sound preference for the authorized display.
+  - Added a deadline-bound TV score reveal, optional original Web Audio sparkle and personal scores under My Songs. No microphone, ranking or new audio dependency.
+  - Added score distribution, immutability, visibility, setting capture and display sound checks.
+- **Phase 12 - TV browser (local implementation, hardware validation pending)**
+  - Added migration 0010, private link issuance, HTTPS display exchange, scoped secure cookies and an independent room display route.
+  - Added the official YouTube IFrame player, generation-bound callbacks, lease expiry handling, TV presentation, public singer QR and native pause/resume acknowledgments.
+  - Added TV executor simulation and expanded PostgreSQL tests. No Cast, celebration audio, deployment or scheduler changes.
+- **Phase 11 - Playback engine (local implementation)**
+  - Added migration 0009, phase-aware host controls and singer Stop My Song. Database transitions enforce explicit Start, captured settings, acknowledged commands, single completion, failure handling and recovery.
+  - Added server-only display and reconciliation RPCs, one-use launch credentials, pending takeover approval and epoch checks. No TV route, scheduler, service credentials or remote changes.
+  - Extended standalone PostgreSQL tests with simulated player events and a simultaneous Skip/ENDED race.
+- **Phase 10 — Realtime room sync (P02/P18, local only)**
+  - Added migration 0008 for authenticated revision checks and database-timed host presence. Active singer and management screens reconcile after subscription, notices and reconnects.
+  - Standardized migration 0007 comments and layout without changing SQL tokens. Existing installations should run only 0008.
+  - Extended the PostgreSQL test with host tabs, expiry, revocation, publication and notice access checks.
+- **Phase 9 — Queue (P15/P16, local only)**
+  - Added migration 0007 and queue controls for Search, Queue, My Songs and host management. Supports FIFO, priority, duplicate confirmation, cancellation, versioned host reorder and protected committed songs.
+  - Added standalone PostgreSQL concurrency checks in `supabase/tests/queue.mjs`. Refresh loads the latest queue while realtime remains deferred.
+- **Phase 8 — Official YouTube search (`MEDIA-001–006`, `P05`, `P21`):**
+  - Added [20261230000006_media_search_rpcs.sql](supabase/migrations/20261230000006_media_search_rpcs.sql) implementing DB-backed operational rate limits (`check_and_consume_rate_limit`), 24h search cache (`get_search_cache`, `save_search_cache_and_catalog`), and deletable `media_catalog` upserts (`upsert_media_catalog_entry`, 24d refresh / 30d expiry per `P05`).
+  - Added server-only `YOUTUBE_API_KEY` getter [youtube.ts](src/lib/env/youtube.ts), SSRF-safe URL/ID parser & ISO-8601 duration formatter [url.ts](src/lib/youtube/url.ts), and official YouTube Data API v3 client [client.ts](src/lib/youtube/client.ts) (`videoEmbeddable=true`, batch metadata lookup, safe error taxonomy).
+  - Added `src/features/search/` (`types.ts`, `schemas.ts`, `actions.ts` with in-flight coalescing, `SongSearchClient` with explicit submit & URL fallback, no previews on phones) and wired `/room/[code]/search` (`SNG-02`).
+  - Updated [.env.example](.env.example) to document server-only `YOUTUBE_API_KEY`.
+- **Phase 7 — Singer membership (`SINGER-001–008`, `P07`, `P08`, `P11`, `P14`, `P17`, `BR01/02/08/09`):**
+  - Added [20261230000005_singer_membership_rpcs.sql](supabase/migrations/20261230000005_singer_membership_rpcs.sql) implementing `get_join_context`, `join_room`, `leave_room`, `remove_singer`, `get_room_shell`, and `get_host_room_members` with anonymous/permanent identity resolution, locked name/color, historical name claims (`P11`), removal bar, and `BR02` active-song stop/cancel cleanup.
+  - Added singer feature module under `src/features/singers/` (`types.ts`, `schemas.ts`, `server.ts`, `actions.ts`, `ColorPicker`, `JoinRoomForm`, `LeaveRoomButton`, `HostSingerPanel`, `HostMembersCard`, `SingerNav`).
+  - Added `/join` (`PUB-05`) and shared 4-destination room shell `/room/[code]/{home,search,queue,my-songs}` (`UX04`, `SNG-01`, `SNG-05`, honest placeholders for Phase 8/9).
+  - Updated `/room/[code]/manage` with active singers moderation, host singer identity setup, and `Singer view` link; updated `/` with `Join a room` button.
 - **Phase 6 — Room management (`ROOM-001–009`, `P06`, `P09`, `P10`, `P13`, `P14`, `P19`):**
   - Added [20261230000004_room_lifecycle_rpcs.sql](supabase/migrations/20261230000004_room_lifecycle_rpcs.sql) implementing `create_room`, `get_host_dashboard`, `get_host_room`, `update_room_settings`, and `close_room` with room-row locking, idempotency receipts, verified-host checks, one-active-room invariant, CSPRNG room codes, and `P09` permanent closure semantics.
   - Installed `qrcode.react` (`QRCodeSVG`) for public join QR codes (`/join?code=...`, never display credentials).

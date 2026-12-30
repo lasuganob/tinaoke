@@ -4,6 +4,16 @@ Version: 0.3.0 | Status: Proposed deterministic state machine; implementation ga
 
 Approved sources D13–15, UX07/09/12/13/22/39–45, BR04–06/10. All detailed phase names, timers/control enablement, error classification and clearing model are proposals P01–04, P10/12/17/18. No timers have been approved except 3–10-second announcement (default 5) and 5-second score reveal.
 
+## Phase 11 local implementation
+
+Owner approval covers P01/03/04/10/12/17/18 and the 30-second command deadline for local work. Migration 0009 provides three entry points.
+
+- Authenticated playback_control accepts READ, ISSUE and human actions. READ projects actor-specific permissions and a context containing epoch, generation, attempt, phase and pending command ID. Echo the exact context and a fresh UUID request for a control. Keep both unchanged for a network retry. Only the owner may issue a launch token or resolve a pending transfer.
+- Server-only display_playback exchanges a single-use token with CLAIM. Keep the returned credential server-side or in the approved secure cookie. POLL includes heartbeat=true every 10 seconds. Match displayId to the host request before approving transfer. Pending displays cannot execute. Report READY only after the player is clear. Bind callbacks to the issued context and a stable request UUID. Confirmed VIDEO_REMOVED, VIDEO_PRIVATE, EMBED_DENIED and VIDEO_UNAVAILABLE are video-specific. Other errors enter recovery. Actual provider mapping and local lease watchdog still require TV validation.
+- Server-only reconcile_playback evaluates one room using database time. Display polls also evaluate due work. No scheduler is installed. Without calls, due transitions wait. Expired leases cannot renew. A host returning through room_sync clears any error deadline in the same transaction.
+
+Physical playback, TLS exchange, display presentation and device tests remain pending. The engine persists a single eligible score using the existing database draw function. Phase 13 presentation uses the stored result and original reveal deadline.
+
 ## 1. State model
 
 One room playback row: phase, sequence_running, current_reservation_id (nullable), current_attempt_id (nullable), display_epoch, generation (monotonic per transport target), command seq, phase_deadline (server timestamp), continuation, pending transport command (nullable), failure streak, reason. Connectivity separate: host present derived from heartbeats, display authority lease, client connectivity. Player reports physical state; server owns logical state.

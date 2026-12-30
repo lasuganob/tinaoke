@@ -1,11 +1,14 @@
-import { ArrowLeft, MonitorOff, Music2, Users } from "lucide-react";
+import { LaunchCard } from "@/features/display/launch-card";
+import { PlaybackPanel } from "@/features/playback/panel";
+import { RoomSync } from "@/features/realtime/room-sync";
+import { QueuePanel } from "@/features/queue/queue-panel";
+import { ArrowLeft, MonitorOff, Music2, Smartphone, Users } from "lucide-react";
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import {
-  EmptyPanel,
   ErrorPanel,
   LoadingSkeleton,
 } from "@/components/shared/state-panels";
@@ -15,6 +18,9 @@ import { CloseRoomButton } from "@/features/rooms/components/close-room-button";
 import { RoomInviteCard } from "@/features/rooms/components/room-invite-card";
 import { RoomSettingsForm } from "@/features/rooms/components/room-settings-form";
 import { getHostRoomByCode } from "@/features/rooms/server";
+import { HostMembersCard } from "@/features/singers/components/host-members-card";
+import { HostSingerPanel } from "@/features/singers/components/host-singer-panel";
+import { getHostRoomMembers, getRoomShell } from "@/features/singers/server";
 
 export const metadata: Metadata = {
   title: "Manage Room",
@@ -47,8 +53,13 @@ async function ManageRoomContent({ params }: ManageRoomPageProps) {
   const isClosed = room.status === "closed";
   const origin = await getOrigin();
   const joinUrl = `${origin}/join?code=${encodeURIComponent(room.code)}`;
+  const [members, shell] = await Promise.all([
+    getHostRoomMembers(room.id),
+    getRoomShell(room.code),
+  ]);
+  const ownerSinger = shell.status === "ok" ? shell.data.member : null;
 
-  return (
+  const content = (
     <div className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0">
@@ -67,10 +78,21 @@ async function ManageRoomContent({ params }: ManageRoomPageProps) {
           </p>
         </div>
 
-        <StatusPill
-          state={isClosed ? "idle" : "connected"}
-          label={isClosed ? "Closed (read-only)" : `Active · ${room.playback_phase}`}
-        />
+        <div className="flex flex-wrap items-center gap-2">
+          {!isClosed ? (
+            <Link
+              href={`/room/${encodeURIComponent(room.code)}/home`}
+              className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-border bg-surface px-3.5 text-sm font-medium text-foreground hover:bg-surface-elevated"
+            >
+              <Smartphone aria-hidden="true" className="size-4" />
+              Singer view
+            </Link>
+          ) : null}
+          <StatusPill
+            state="idle"
+            label={isClosed ? "Closed (read-only)" : `Active · ${room.playback_phase}`}
+          />
+        </div>
       </div>
 
       {isClosed ? (
@@ -130,10 +152,24 @@ async function ManageRoomContent({ params }: ManageRoomPageProps) {
         </div>
       </div>
 
-      <EmptyPanel
-        title="Live controls arrive in Phases 7–12"
-        description="Singer onboarding, YouTube search, queue moderation, realtime sync, playback controls, and TV display authorization will be added in upcoming phases."
-      />
+      <div className="grid gap-6 lg:grid-cols-2">
+        <HostMembersCard
+          roomId={room.id}
+          roomCode={room.code}
+          members={members}
+          readOnly={isClosed}
+        />
+
+        <HostSingerPanel
+          roomCode={room.code}
+          existingMember={ownerSinger}
+          readOnly={isClosed}
+        />
+      </div>
+
+      {!isClosed && <LaunchCard room={room.id} code={room.code} />}
+      {!isClosed && <PlaybackPanel room={room.id} manage />}
+      {!isClosed && <QueuePanel code={room.code} />}
 
       {!isClosed ? (
         <section className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-destructive/30 bg-destructive/5 p-6">
@@ -155,6 +191,12 @@ async function ManageRoomContent({ params }: ManageRoomPageProps) {
       ) : null}
     </div>
   );
+
+  return room.status === "active" ? (
+    <RoomSync key={room.id} roomId={room.id} revision={room.room_revision} controls>
+      {content}
+    </RoomSync>
+  ) : content;
 }
 
 export default function ManageRoomPage({ params }: ManageRoomPageProps) {

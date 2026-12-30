@@ -81,3 +81,32 @@ Document test ID, build/commit, target device/environment, data fixture, steps, 
 
 ## Phase acceptance
 Phase 0 only core scaffold install/dev render/Tailwind/shadcn/lint/typecheck/build. Do not install test frameworks or external integrations in Phase 0. Subsequent phase add tests for its own behavior and required prerequisites. Later unit/component, PostgreSQL integration, Playwright multi-context and device tests. Production migration/credentials/deployment require separate owner authorization. Stop after each phase actual verification.
+
+## Phase 13 manual checks (G08)
+
+- Run the local PostgreSQL suite and node tests/display.mjs. The database test checks both endpoints for each bucket and 100,000 random draws against five standard deviations per band. The display simulation checks player teardown, sound and repeated polling.
+- On the idle TV, press a key or click before starting. With scoring and sound on, finish a song naturally. Confirm a readable entertainment label, one score for five seconds, one short sparkle between songs and normal advancement.
+- Verify the same score appears in the correct singer's My Songs and is absent for a different singer. Reload during reveal and check that the deadline and score persist without replaying sound.
+- Change sound during a committed song. Verify the next commitment uses the new preference. Disable scoring and verify the next song advances without a reveal or sound. Check Skip, Stop and failed songs do not receive scores.
+- Verify readable contrast, reduced motion, silent fallback when audio is blocked and no overlap with the official player.
+
+## Phase 12 TV checks
+
+Run `node tests/display.mjs` on Node 24 for the simulated player and the PostgreSQL suite in supabase/README.md for authorization. Record actual hardware results separately in docs/integrations/tv_browser.md.
+
+- Verify missing, invalid, expired and reused fragments never grant a new session. Check that the fragment disappears and a copied bare URL cannot authorize another device.
+- Check the join QR on a phone, remote focus, full screen fallback, text readability, player controls, unobstructed ads and initial activation. Use only authorized media.
+- Confirm explicit host Start, countdown, loading, pause/resume from host and player, buffering, autoplay block, natural end, score and next song. Verify Stop, Skip, Restart and empty queue behavior.
+- Test removal, host disconnect, private or unavailable videos, retry, network loss past lease expiry, standby, reload, room closure and transfer. Confirm the old player stops and late callbacks cannot advance playback.
+
+## Phase 11 playback checks
+
+Run the standalone suite in supabase/README.md. The queue harness imports playback.mjs and uses separate PostgreSQL connections for a host and a simulated trusted executor. It exercises one-use claims, role restrictions, readiness, countdown deadlines, pause/resume acknowledgments, Skip versus ENDED, score eligibility, retry limits, host return, display transfer, stale clear events, singer ownership, failure holds, lease and command expiry and idle after exhaustion. The tests adjust fixture timestamps to cross deadlines. They do not prove real device activation, provider event mapping or physical silence.
+
+## Phase 10 manual checks (G05/G07)
+
+- Open active management in one browser and join in another. Confirm both connect and show host presence. Reserve, prioritize, cancel and reorder across browsers. Verify the other queue updates without Refresh.
+- Take the singer offline, change the queue several times, then reconnect. Verify disconnected feedback, latest order, preserved identity and no duplicate rows. Repeat after backgrounding the tab.
+- Open two management tabs. Close one and verify presence persists. Close both, leaving a host singer view open. After 30 seconds plus the next access check, expect Host away. Reopen management and verify recovery.
+- Remove a singer while offline and reconnect. Verify protected content disappears and further edits fail. Repeat for closure and sign-out. Verify an unrelated account cannot read notices or snapshots.
+- Record actual delivery and recovery timings. Polling can mask a broken publication, so verify WebSocket delivery independently.

@@ -4,6 +4,8 @@ Version: 0.3.0 | Status: Proposed deterministic contract
 
 Approved: FIFO, unlimited reservations, exact video-ID duplicate warning/confirmation, everyone may priority reserve and reprioritize own pending, immediate feedback, host may reorder/prioritize/remove any pending, announced singer protected. See [parameters](../product/implementation_parameters.md) P15/16/17 and [playback lifecycle](playback_lifecycle.md).
 
+The owner approved P15 and P16 for Phase 9 local implementation on 2026-12-30, including two-minute one-use duplicate confirmations. Migration 0007 groups the operations below under `room_queue`. The unique YouTube catalog row determines exact video identity. Host arrows submit the full pending order and snapshot version. Refresh and acknowledged actions reload the snapshot. Playback transitions remain outside Phase 9.
+
 ## Reservation state machine
 
 | State | Pending position | Mutability |
