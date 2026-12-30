@@ -47,21 +47,27 @@ export function TvScreen({ code }: { code: string }) {
   }, [phase, view.terminal]);
 
   const action = "rounded-xl bg-primary-action px-6 py-3 text-xl font-semibold text-white focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-white";
-  return <main className="flex min-h-screen flex-col gap-[2vh] bg-background px-[4vw] py-[3vh] text-[clamp(1rem,1.6vw,2rem)] text-foreground">
-    <header className="flex flex-wrap items-center justify-between gap-3">
+  return <main className={playing
+    ? "fixed inset-0 flex flex-col bg-black text-white"
+    : "flex min-h-screen flex-col gap-[2vh] bg-background px-[4vw] py-[3vh] text-[clamp(1rem,1.6vw,2rem)] text-foreground"}>
+    {!playing && <header className="flex flex-wrap items-center justify-between gap-3">
       <span className="flex items-center gap-3 font-display font-bold"><Mic2 className="text-primary" />{data?.room || "Tinaoke TV"}</span>
       {view.offline && <span role="alert" className="flex items-center gap-2"><WifiOff /> Reconnecting…</span>}
       {data && <span className="font-mono tracking-widest">{code}</span>}
-    </header>
+    </header>}
 
-    {playing && data?.current && <div className="truncate">
-      {labels[data.context.phase]} · <Singer song={data.current} /> · {data.current.title}
-    </div>}
+    {playing && <p role="status" className="sr-only">
+      {labels[phase]} {data?.current?.name} {data?.current?.title}
+      {view.offline && " Reconnecting"}
+    </p>}
+    {/* Keep the same player node through loading, pause, buffering and resume. */}
     <div ref={slot} className={playing
-      ? "mx-auto aspect-video min-h-[200px] w-full min-w-[200px] max-w-[120vh] bg-black"
+      ? "min-h-[200px] w-full min-w-[200px] flex-1 [&>iframe]:block [&>iframe]:size-full"
       : "empty:hidden"} />
 
-    {phase === "BLOCKED" && <button ref={button} className={action} onClick={() => engine.current?.activate()}>Play on TV</button>}
+    {phase === "BLOCKED" && <div className="shrink-0 p-4 text-center">
+      <button ref={button} className={action} onClick={() => engine.current?.activate()}>Play on TV</button>
+    </div>}
     {!data && <section className="my-auto space-y-6 text-center">
       <h1 role="status" className="text-4xl font-semibold">{view.pending ? "Waiting for host approval" : view.message}</h1>
       {view.pending && <>
@@ -113,7 +119,7 @@ export function TvScreen({ code }: { code: string }) {
       {phase === "ERROR" && <p>Waiting for the host to retry or skip.</p>}
       {phase === "RECOVERY" && <p>The queue is saved. Waiting for the host.</p>}
     </section>}
-    {data?.next && <footer className="mt-auto truncate border-t border-border pt-3">
+    {!playing && data?.next && <footer className="mt-auto truncate border-t border-border pt-3">
       Up next · <Singer song={data.next} /> · {data.next.title}
     </footer>}
   </main>;

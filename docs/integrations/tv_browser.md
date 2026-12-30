@@ -10,6 +10,10 @@ The authorized display checks commands approximately once a second and requests 
 
 The room QR contains only the public singer join URL. The stored score is shown with an entertainment label. Phase 13 adds an optional Web Audio sparkle. See supabase/README.md for setup. Browser compatibility and the real event sequence remain unverified.
 
+## Immersive playback
+
+Use the full browser viewport for loading, playing, buffering and pause. Keep the same iframe through these transitions. Only blocked autoplay reserves a separate row for local activation. The idle screen offers browser fullscreen by user gesture where supported. Never force fullscreen, stretch video or place content over the embed.
+
 ## Target experience
 Short URL with host approval, independent landscape display shell and official YouTube player. Host manages from phone or desktop; singer navigation never overlays TV player. External mic/speaker independent, no mic access. Browser-level ads accepted; external ad blockers not a dependency or guarantee.
 
@@ -23,7 +27,7 @@ Short URL with host approval, independent landscape display shell and official Y
 
 ## Test protocol
 - Enter the short URL on the actual TV. Verify pending, approval, decline, expiry, retry and reconnect. Test the same link in another browser and confirm that only the approved session can execute.
-- Render responsive TV waiting QR, 3–10-second countdown, official frame unobstructed, readable now/next outside player, paused/blocked/error/recovery/idle/closed, score label and 5s reveal. Check remote navigation, visible focus, viewport overscan, small/large resolutions.
+- Render responsive TV waiting QR, 3–10-second countdown, current and next turns during countdown and scoring, unobstructed full-viewport player, paused/blocked/error/recovery/idle/closed, score label and 5s reveal. Check remote navigation, visible focus, viewport overscan, small/large resolutions.
 - Validate player events/config, iframe policy, local activation, natural end → scoring → next, no automatic play after idle, ads accepted. Test non-embeddable/blocked, buffer and network interruption separately.
 - Verify TV performance on actual hardware: startup, memory/CPU if measurable, video smoothness/audio sync, N consecutive songs (record N), no heavy animations/asset overhead, reload and stale callback fencing. Keep no numerical performance SLA invented.
 - Verify heartbeat/watchdog when backgrounded, TV standby, network off, reconnect, transfer, host disconnect, closing room while offline. No promise instant physical stop if unreachable; actual behavior recorded.

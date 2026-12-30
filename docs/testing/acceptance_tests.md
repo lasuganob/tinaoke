@@ -126,3 +126,9 @@ At 320, 360, 390 and 412 CSS pixels wide, open an active room with a long invite
 ## Playback device label
 
 Approve one display and verify Playback shows its browser hint. Open another request from a different browser. The active label stays unchanged until transfer. Verify the new label after transfer and no label after lease expiry and refresh. Verify host playback buttons show only icons with accessible names and 44px touch targets. Confirm TV approval actions retain visible labels.
+
+## Immersive TV playback
+
+- At 1280x720 and 1920x1080, check idle join QR, room code, next reservation and optional fullscreen. Verify countdown and enabled score reveal show the current and upcoming turns. Repeat with no next reservation.
+- Confirm the iframe matches the viewport during loading, playing, pause and buffering without page scroll, overlays or clipped controls. Verify the frame stays mounted through pause and resume. Allow native letterboxing.
+- Block autoplay and confirm Play on TV is reachable below the player. After activation, verify the player fills the viewport again. Check loss of connectivity, lease expiry and recovery on the target TV.

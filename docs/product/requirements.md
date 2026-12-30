@@ -105,7 +105,7 @@ Conceptual lifecycle (proposed, not final enum): idle → countdown → loading 
 | DISP-003 | New display takes ownership only after host confirmation; during playback, enter recovery and offer restart or skip. | UX40, BR06 |
 | DISP-004 | Display reports player events; host and singer actions are authorized commands, not direct edits of queue state. | D05; architecture safeguard |
 | DISP-005 | Old display events cannot advance newer songs after transfer; duplicate end events cannot double-advance. | UX40; integrity safeguard |
-| DISP-006 | Present waiting/idle, announcement, playback, score, failure, recovery and closed-room experiences. Keep player unobstructed. | UX07–09, UX13, UX50 |
+| DISP-006 | Present waiting/idle, announcement, playback, score, failure, recovery and closed-room experiences. Fill the TV viewport with the unobstructed player during playback. Show singer and upcoming reservation details during countdown and score reveal. | UX07–09, UX13, UX50 |
 | DISP-007 | Show the verified host each request with time and available device hints. Approve connects only that browser after readiness checks. Decline or expiry permits a fresh request and leaves any active TV unchanged. | UX30/40 |
 
 ### SCORE and HISTORY

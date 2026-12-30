@@ -41,9 +41,20 @@ Keep room management open on your host device. The room has two different ways t
 
 1. Open the TV link, such as `https://tinaoke.vercel.app/room/WWRUSD/display`, using your own room code. To use another tab on the host computer, choose **Open here**.
 2. When the screen says **Waiting for host approval**, return to **TV connection requests** on the host device. Check the request label and time, then select **Approve**. Decline unfamiliar requests.
-3. Leave the display tab open. If the browser blocks autoplay, select **Play on TV** on the shared screen.
+3. While the TV is idle, select **Toggle full screen** to hide browser controls where supported. Leave the display tab open. If the browser blocks autoplay, select **Play on TV** on the shared screen.
 
 Requests expire after five minutes. Choose **Request access again** if needed. Only one display can control playback at a time. **Approve transfer** moves playback authority to the new screen.
+
+#### What appears on the TV
+
+| Stage | What the room sees |
+| --- | --- |
+| Idle | Room name, code, join QR and the next reservation if available |
+| Countdown | Singer, song, seconds remaining and who is up next |
+| Playback | The YouTube player fills the browser window, including during pause and buffering. Check **Queue** on a phone for upcoming turns. |
+| Score reveal | When enabled, the singer, song and entertainment score appear for five seconds with the next reservation if available. |
+
+The video keeps its original proportions. Black bars can remain when the video and screen have different shapes.
 
 ### 3. Invite singers and start playback
 

@@ -187,14 +187,14 @@ Show a clear message for declined, expired, offline or unsupported displays. Let
 | State | Content / behavior |
 |---|---|
 | Waiting/ready | Room name/code, real join QR, waiting for host start; next pending singer if available. |
-| Countdown | Locked announced singer name/color, song title, large remaining seconds (3–10, default 5). |
-| Loading | Visible loading state, no false playing indication. |
-| Playing | Official YouTube player unobstructed; singer/next info outside player. No overlays or custom lyrics injected. |
-| Paused/buffering | Distinguish actual paused vs buffering; never advance merely on either event. |
-| Scoring | Five-second score reveal with singer/song, entertainment-only label, optional celebration sound. |
+| Countdown | Locked announced singer name/color, song title, next reservation if available, large remaining seconds (3–10, default 5). |
+| Loading | Full-viewport player with native loading feedback. |
+| Playing | Only the official YouTube player fills the viewport. Hide room and singer details, next song and app banners. Never overlay or crop the player. |
+| Paused/buffering | Keep the same full-viewport player and its native state indicators; never advance merely on either event. |
+| Scoring | Five-second score reveal with singer/song, next reservation when available, entertainment-only label, optional celebration sound. |
 | Error | Song failure reason when safe; host retry or confirm skip; absent-host auto-skip exception shows timer only when authoritative duration/state established. |
 | Recovery | Display interruption; preserve queue and require restart/skip decision. |
-| Autoplay blocked | Provide visible local user-activation action; do not misclassify as completed performance. |
+| Autoplay blocked | Provide a local Play on TV button in a separate row below the player; do not misclassify as completed performance. |
 | Idle | Empty or stopped sequence; show join/reserve guidance and wait for explicit Start. |
 | Closed | Session-ended screen; no active player or new join/reservation. |
 

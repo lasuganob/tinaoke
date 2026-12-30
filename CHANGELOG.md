@@ -4,6 +4,10 @@ All notable specification and, once authorized, implementation changes are docum
 
 ## [Unreleased]
 
+### Immersive TV playback
+
+- The player fills the browser viewport during songs. Room and queue details return between songs. Blocked autoplay keeps a separate Play on TV button below the player.
+
 ### Song search
 
 - Restored karaoke as the default YouTube keyword. Explicit minus-one and instrumental searches keep their wording. A new cache key bypasses results from the old Tinaoke query.

@@ -19,7 +19,7 @@ Related files: [requirements](requirements.md), [feature scope](feature_scope.md
 | D03 | Identity | Registered host; guests enter a singer name when joining, without a conventional account. |
 | D04 | Joining | Room code and QR code. |
 | D05 | Roles | Host and singer; display is a technical responsibility, not a separate human role. |
-| D06 | Playback devices | TV browser with host approval. Validate playback on target hardware. |
+| D06 | Playback devices | TV browser with host approval. Immersive playback fills the viewport. Show room and queue information between songs. Validate playback on target hardware. |
 | D07 | Provider | Official YouTube APIs only. |
 | D08 | Ads | Accept ads; browser-level ad blocking, if present, remains external and is not guaranteed or implemented by the application. |
 | D09 | Ordering | FIFO with priority reservations and manual rearrangement. |
