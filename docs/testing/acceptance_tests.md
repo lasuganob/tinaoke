@@ -2,7 +2,7 @@
 
 Version: 0.3.0 | Status: Planned, not executed
 
-Trace [requirements AC-01–16](../product/requirements.md), [decision gates G01–08](../product/decision_register.md), [proposed parameters](../product/implementation_parameters.md), [user flows F01–F17](../ui/user_flows.md). All tests are specifications; no code, migrations, actual device tests or passing claims. Unit and DB integration tests can use controlled fake provider events and deterministic clock/RNG; actual YouTube/Cast/TV behavior needs physical POC. Use authorized media if real playback test later; do not download protected video/music.
+Trace [requirements AC-01–16](../product/requirements.md), [decision gates G01, G03–G08](../product/decision_register.md), [proposed parameters](../product/implementation_parameters.md), [user flows F01–F17](../ui/user_flows.md). All tests are specifications; no code, migrations, actual device tests or passing claims. Unit and DB integration tests can use controlled fake provider events and deterministic clock/RNG; actual YouTube/TV behavior needs physical POC. Use authorized media if real playback test later; do not download protected video/music.
 
 ## Domain / transaction tests
 
@@ -51,7 +51,7 @@ Run clean migrations against local test project; controlled concurrency with ind
 |---|---|
 | Auth | anonymous cannot host; unverified host P13; wrong owner history; name is not credential; expired auth |
 | RLS/grants | no direct state writes; restricted function execute; cross-room FK/reads; private fields/media cache not exposed; service secrets absent |
-| Display | guessed public URL, expired/replayed token, pending claim no authority, concurrent claim, rejected takeover, valid transfer, stale token/event, actual watchdog |
+| Display | Copied URL, pending access denial, wrong browser, non-owner decision, expired or replayed approval, concurrent decisions, rejected replacement, confirmed transfer, stale event, actual watchdog |
 | Idempotency | body mismatch same key, stale epoch, stale attempt, old clear ack, duplicated event and timeout/close race |
 | Input/abuse | forged URL host/port/userinfo, SSRF rejection, explicit search, rate-limit temporary not song count, no logs of raw tokens/emails/passwords |
 | Privacy | history independent metadata, deleted/expired provider references, no audio capture, access after removal, no unintended guest history |
@@ -62,16 +62,15 @@ Run clean migrations against local test project; controlled concurrency with ind
 - Host Create/Resume conflict, Manage/participate, settings; separate stop/skip confirmation; no room expiry/cap setting; close warning.
 - TV distinct waiting/countdown/load/play/pause/buffer/score/error/recovery/blocked/idle/closed, unobstructed official player; D-pad focus/keyboard, safe area, contrast/reduced motion, long names/titles. Score exactly 5s authoritative, sound optional, label entertainment.
 - Two+ separate browser contexts plus target TV; host disconnect while display alive; singer refresh after missed notices; reconnect and stale state; actual queue/command latency recorded.
-- Actual TV/Cast compatibility protocol in integrations. No ad removal or unofficial streaming fallback.
+- Actual TV compatibility protocol in integrations. No ad removal or unofficial streaming fallback.
 
-## G01–G08 evidence checklist
+## Validation evidence checklist
 
 | Gate | Evidence required | Status |
 |---|---|---|
 | G01 TV | Device model/browser test of official embed and presentation | Pending |
-| G02 Cast | Supported official playback and full required receiver experience with verified auth | Pending |
 | G03 playback | Actual user activation/end/error/pause/recovery and ads behavior | Pending |
-| G04 authorization | Secure direct URL/receiver exchange, revocation/transfer/watchdog | Pending |
+| G04 authorization | First approval and decline, browser binding, revocation, transfer and watchdog | Pending |
 | G05 realtime | Multi-client transactional race and reconnect test evidence | Pending |
 | G06 policy/quota | Current official policies reviewed for actual project, quota/cache/rights/hosting approved | Partial research only; no project validation |
 | G07 identity | Browser recovery, removal/rejoin and RLS role tests | Pending |
@@ -92,9 +91,12 @@ Phase 0 only core scaffold install/dev render/Tailwind/shadcn/lint/typecheck/bui
 
 ## Phase 12 TV checks
 
+After migration 0012 run `node tests/tv-request.mjs` and `node tests/display.mjs` plus the PostgreSQL suite. Verify the first request always waits, the same browser can resume an approved lease, old links grant no access, and a decline or expiry requires explicit retry. Check that the eleventh new request within one minute is throttled while polling a pending request remains available.
+
 Run `node tests/display.mjs` on Node 24 for the simulated player and the PostgreSQL suite in supabase/README.md for authorization. Record actual hardware results separately in docs/integrations/tv_browser.md.
 
-- Verify missing, invalid, expired and reused fragments never grant a new session. Check that the fragment disappears and a copied bare URL cannot authorize another device.
+- Open `/room/WWRUSD/display` using an active room’s actual code. Verify waiting on the TV and an owner-only request with device hints and time. Decline and retry. Approve the new request and verify automatic connection, readiness and explicit Start.
+- Copy the same URL to a second browser. Verify no private data or playback access while pending. Test expiry, wrong-room and non-owner decisions, duplicate approvals, host reconnect, closure and stale browser proof. Declining replacement must preserve the current TV. Confirming transfer must fence old events and hold unfinished playback for recovery.
 - Check the join QR on a phone, remote focus, full screen fallback, text readability, player controls, unobstructed ads and initial activation. Use only authorized media.
 - Confirm explicit host Start, countdown, loading, pause/resume from host and player, buffering, autoplay block, natural end, score and next song. Verify Stop, Skip, Restart and empty queue behavior.
 - Test removal, host disconnect, private or unavailable videos, retry, network loss past lease expiry, standby, reload, room closure and transfer. Confirm the old player stops and late callbacks cannot advance playback.

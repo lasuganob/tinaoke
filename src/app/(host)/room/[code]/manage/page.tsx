@@ -95,6 +95,11 @@ async function ManageRoomContent({ params }: ManageRoomPageProps) {
         </div>
       </div>
 
+      {!isClosed && <div className="grid items-start gap-6 lg:grid-cols-2">
+        <LaunchCard url={origin + "/room/" + room.code + "/display"} />
+        <PlaybackPanel room={room.id} manage />
+      </div>}
+
       {isClosed ? (
         <div
           role="status"
@@ -167,8 +172,6 @@ async function ManageRoomContent({ params }: ManageRoomPageProps) {
         />
       </div>
 
-      {!isClosed && <LaunchCard room={room.id} code={room.code} />}
-      {!isClosed && <PlaybackPanel room={room.id} manage />}
       {!isClosed && <QueuePanel code={room.code} />}
 
       {!isClosed ? (

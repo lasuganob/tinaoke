@@ -29,7 +29,7 @@ export const playerEvent = z.object({
 });
 export type PlayerEvent = z.infer<typeof playerEvent>;
 export const requestSchema = z.object({ code: codeSchema, instance: z.uuid() }).and(z.union([
-  z.object({ action: z.literal("CLAIM"), token: capability }),
+  z.object({ action: z.enum(["REQUEST", "STATUS"]) }),
   z.object({ action: z.literal("POLL"), heartbeat: z.boolean() }),
   playerEvent,
 ]));

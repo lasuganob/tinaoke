@@ -19,7 +19,7 @@ Related files: [requirements](requirements.md), [feature scope](feature_scope.md
 | D03 | Identity | Registered host; guests enter a singer name when joining, without a conventional account. |
 | D04 | Joining | Room code and QR code. |
 | D05 | Roles | Host and singer; display is a technical responsibility, not a separate human role. |
-| D06 | Playback devices | TV browser and native Cast; Cast and target TV browser feasibility must be validated. |
+| D06 | Playback devices | TV browser with host approval. Validate playback on target hardware. |
 | D07 | Provider | Official YouTube APIs only. |
 | D08 | Ads | Accept ads; browser-level ad blocking, if present, remains external and is not guaranteed or implemented by the application. |
 | D09 | Ordering | FIFO with priority reservations and manual rearrangement. |
@@ -52,7 +52,7 @@ Related files: [requirements](requirements.md), [feature scope](feature_scope.md
 | UX12 | Stop own song | Confirm and mark as stopped. |
 | UX13 | Interrupted song | Host chooses restart or skip. |
 | UX14 | History | Songs, singers and scores. |
-| UX15 | TV connection | Resolved by UX30: direct URL and Cast. |
+| UX15 | TV connection | Open the short room display URL and wait for host approval (UX30). |
 | UX16 | Palette | Violet and pink entertainment palette. |
 | UX17 | Color assignment | Singer selects own color. |
 | UX18 | Name uniqueness | Require unique singer names per room. |
@@ -67,7 +67,7 @@ Related files: [requirements](requirements.md), [feature scope](feature_scope.md
 | UX27 | Notifications | In-app notification and highlighted next turn. |
 | UX28 | Leaderboard | None; individual scores only. |
 | UX29 | Room creation | Room name with default settings. |
-| UX30 | TV connection | Direct URL and Cast; no separate device-pairing-code UX. |
+| UX30 | TV connection | `/room/[code]/display` requests access. Host approves or declines every new TV, including the first. No pairing code. Approved TV connects automatically. |
 | UX31 | Active rooms | One active room per host. |
 | UX32 | Expiration | Close manually only. |
 | UX33 | Host authentication | Email and password. |
@@ -127,9 +127,9 @@ Uniform integer selection within the chosen band was part of the illustrated pro
 | Seven-day retention/deletion | D17, UX14, UX50, BR11: retain history, closed read-only, cancel and retain pending records. |
 | Three pending songs per guest | D10: unlimited. |
 | Host-only priority or ordinary FIFO only | UX05–06, UX20–21, BR03: everyone can prioritize own pending songs repeatedly, first pending position. |
-| Phone mirroring/HDMI baseline, Cast excluded | D06, UX30: TV browser/direct URL and native Cast targeted, technical gates required. |
+| Phone mirroring/HDMI baseline | D06, UX30 select an independent TV browser with host approval. |
 | Host/player/guest as three human roles | D05: only host and singer; display is an authorized executor. |
-| Pairing-code flow | UX30: direct URL and Cast; secure authorization is still mandatory and unresolved. |
+| Pairing-code flow | UX30 uses the short URL and host approval. |
 | Automatically skip permanent errors unconditionally | D14, BR04, BR10: host may retry or confirm skip; absent host gets timeout exception. |
 | Choose resume position after interruption | UX13, BR06: restart or skip. |
 | No scoring | D19, UX08, UX23–25, UX48: entertainment scoring included. |
@@ -147,7 +147,7 @@ No values in this table are approved by this document. Owners/agents must resolv
 | TBD-001 | Exact absent-host failure skip timeout; timer start/reset/cancel semantics | Playback lifecycle |
 | TBD-002 | Host presence detection, grace period, multiple host clients and reconnect races | Realtime sync |
 | TBD-003 | Display lease duration, heartbeat, expiry and stale-executor handling | Display ownership |
-| TBD-004 | Secure direct display URL credential, issuance, expiration, revocation; no room-code-only authority | Security |
+| TBD-004 | Resolved for local implementation. Five-minute requests, 256-bit private proof rotated on approval, one pending request per browser session and ten new requests per room per minute. Revalidate leases and ownership on every operation. | Security |
 | TBD-005 | Current YouTube quota, permitted metadata caching TTL/refresh/deletion, retention and policy compliance | YouTube integration |
 | TBD-006 | Room code length, alphabet, entropy, reuse and generation strategy | Room lifecycle |
 | TBD-007 | Anonymous/room-scoped singer credential mechanism, persistence and revocation | Security |
@@ -162,7 +162,7 @@ No values in this table are approved by this document. Owners/agents must resolv
 | TBD-016 | Precise concurrent ordering/tie resolution, priority badge lifetime, reorder conflict handling | Queue management |
 | TBD-017 | Playback controls allowed at each state, restart semantics, Stop during scoring/countdown/error; departure during countdown | Playback lifecycle |
 | TBD-018 | Host controls while display disconnected; timer execution authority and reconnect behavior at countdown/reveal boundaries | Playback/realtime |
-| TBD-019 | Access to history by former singers, retention/privacy controls vs provider data refresh/deletion obligations | Security/product |
+| TBD-019 | Phase 15 local approval (2026-12-30) grants closed history only to the owner. Former singers have no access. Privacy controls and provider refresh/deletion verification remain open. | Security/product |
 | TBD-020 | Exact route names, screen specifications, final branding, celebration sound asset | UI/integrations |
 | TBD-021 | Operational throttles and abuse prevention (must not become reservation-count cap) | Security/integration |
 
@@ -183,9 +183,8 @@ TBD-014–021 are additional explicit gaps identified during consolidation, not 
 | Gate | Evidence required |
 |---|---|
 | G01 TV | Official embed renders on actual target Smart TV browser; remote navigation, layout and playback function. |
-| G02 Cast | Official YouTube playback and custom display experience work on intended Cast receiver without unsupported media extraction. If not, halt Cast-specific implementation and seek revised scope. |
 | G03 Playback | Initial user activation, autoplay between songs, confirmed end, failure events and recovery demonstrated on target hardware. |
-| G04 Authorization | Direct URL and Cast cannot grant authority from room code alone; transfer invalidates stale display events. |
+| G04 Authorization | A short URL alone grants no access. Verify first approval, denial, expiry, simultaneous requests, transfer, revoked session rejection and stale-event handling. |
 | G05 Realtime | Simultaneous mutations and duplicate/stale events cannot double-advance; reconnect reconciles full state. |
 | G06 Policy/quota | Verify current official provider policies, API quota/cache restrictions, rights and hosting terms before dependent implementation/release. |
 | G07 Identity | Same-browser recovery, leave/removal revocation and cross-room security tested. |
@@ -200,6 +199,6 @@ Record new owner decisions with ID, date, status, exact selection and affected d
 ### Recorded approvals (2026-12-30)
 
 - **Phase 1 (P08/TBD-008, P20/TBD-020):** Approved dark-only violet/pink semantic tokens, Geist/Outfit typography, 12-color singer palette, and working name `"Karaoke App"`.
-- **Phase 2 (G01–G03, G06, G08):** Explicitly deferred until target Smart TV/Cast hardware and official YouTube API credentials are available. No device/policy evidence claimed.
+- **Phase 2 (G01, G03, G06, G08):** Explicitly deferred until target Smart TV hardware and official YouTube API credentials are available. No device/policy evidence claimed.
 - **Phase 3:** Authorized existing Supabase test project connection (owner configures `.env.local` with URL and publishable key).
-- **Phase 4 (P01–P21 & schema timings):** Approved P01–P21 as documented in [implementation_parameters.md](implementation_parameters.md) (including **P12** circuit breaker after 3 consecutive song-specific failures, max 2 manual retries per reservation chain, and `failed` terminal outcome for error skips, amending BR04), plus 30s playback command deadline, 2-minute duplicate challenge expiry, 5-minute pending display claim window, and `text CHECK` constraints for local SQL migration files (no remote push).
+- **Phase 4 (P01–P21 & schema timings):** Approved P01–P21 as documented in [implementation_parameters.md](implementation_parameters.md) (including **P12** circuit breaker after 3 consecutive song-specific failures, max 2 manual retries per reservation chain, and `failed` terminal outcome for error skips, amending BR04), plus 30s playback command deadline, 2-minute duplicate challenge expiry, 5-minute legacy pending transfer window (new requests follow P04), and `text CHECK` constraints for local SQL migration files (no remote push).

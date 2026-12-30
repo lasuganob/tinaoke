@@ -20,7 +20,7 @@ Permanent authenticated verified host (verification P13), sanitized room name 1â
 Owner, active, explicit confirmation. Lock room. Proposed P09:
 1. Mark pending and committed-not-started reservation cancelled (reason ROOM_CLOSED), clear pending positions.
 2. Mark active unfinished playing reservation stopped (ROOM_CLOSED), close active attempt; if already completed/revealing preserve existing terminal score.
-3. Mark room closed with timestamp; playback CLOSED; revoke active display/session and pending launch credentials; invalidate epoch, all commands and deadlines.
+3. Mark room closed with timestamp; playback CLOSED; revoke active display session and pending TV requests; invalidate epoch, all commands and deadlines.
 4. Retain memberships, queue/attempt history, individual existing scores. Revoke live access by room state, not deletion.
 5. Publish closed notification; display stops best-effort immediately on receipt or lease timeout; unreachable hardware cannot be assumed physically stopped. No newer song can execute from stale authorization.
 

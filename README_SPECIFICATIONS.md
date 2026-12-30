@@ -1,6 +1,6 @@
 # Karaoke Application — Specification Package
 
-This is documentation only, not a runnable project. Extract to repository root; review conflicts with existing docs before replacing any file. This full package includes prior product and UI specifications byte-for-byte plus remaining planning documents. Use IMPLEMENTATION_GUIDELINES.md v0.3.0, then AGENTS.md and the document reading order. All prior owner decisions are preserved. P01–P21 are proposed deterministic defaults; review explicitly. Actual TV/Cast/YouTube project/security/DB integration tests remain pending.
+Use IMPLEMENTATION_GUIDELINES.md and AGENTS.md for the current reading order. The owner-approved TV connection uses `/room/[code]/display` with explicit host approval for each new browser. This specification update does not implement the change. See docs/architecture/display_ownership.md for the flow and remaining security decisions.
 
 ## Documentation map
 
@@ -8,7 +8,7 @@ This is documentation only, not a runnable project. Extract to repository root; 
 - UI: UI_UX_STANDARDS.md, routes, screen specifications, user flows.
 - Domain: business logic, room lifecycle, queue management, playback lifecycle, scoring rules.
 - Architecture: system design, realtime sync, display ownership, security, ADR.
-- Integrations: YouTube, Google Cast, TV browser.
+- Integrations: YouTube, TV browser.
 - Database: schema and RPC contract.
 - Testing: acceptance tests and validation gates.
 - Root: implementation guidelines, AGENTS, changelog.

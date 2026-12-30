@@ -22,8 +22,7 @@ The user's current development preference is **start with the base template only
 | Live synchronization | In target | Authoritative snapshot, room-scoped updates, reconnection, concurrency, host presence; TBD-002, G05/G07. |
 | Host controls | In target | Start, pause, resume, restart, confirm skip, confirm session stop and requeue, retry/recovery; TBD-001/012/017/018. |
 | Singer stop | In target | Confirm stop own current song and advance; explicit leave or removal during performance stops and advances. |
-| TV browser display | In target, feasibility-gated | Direct URL, authorized display, unobstructed official player, countdown, status and score screens; G01/G03/G04. |
-| Native Cast | In target, feasibility-gated | Official media playback and custom presentation on compatible receiver; G02; no fallback to unofficial streams. |
+| TV browser display | In target | Short URL, host approval, unobstructed official player, countdown, status and score screens. G01/G03/G04. |
 | Display authority and recovery | In target | Single display, host-confirmed ownership transfer, restore queue and restart/skip; TBD-003/004, G04. |
 | Entertainment scoring | In target | Approved 70–100 weights, default on, host toggle, 5-second reveal, optional celebration sound default on, no leaderboard; TBD-010, G08. |
 | Room history | In target | Retained songs, singers and scores; permanently closed read-only, cancelled pending records retained; TBD-019. |
@@ -42,7 +41,7 @@ Outside approved product scope:
 - Device-pairing-code flow as primary UI, phone mirroring/HDMI as required target methods (older proposal superseded).
 - Native mobile apps, browser push notifications, full PWA/offline support. Additional features require explicit scope change.
 
-The scoring method is entertainment only, and ads are accepted; browser ad blockers are external and not guaranteed. Native Cast is **not excluded** but cannot be implemented as a production feature until official compatibility is demonstrated.
+The scoring method is entertainment only, and ads are accepted; browser ad blockers are external and not guaranteed.
 
 ## 4. Incremental implementation plan (proposed sequencing)
 
@@ -52,7 +51,7 @@ Each phase needs explicit user instruction, a bounded plan, relevant resolved sp
 |---:|---|---|
 | 0 | Base template only | Inspect repo; preserve documents; scaffold current directory with core frontend stack; clean responsive starter renders, lint/typecheck/build pass. No Supabase, YouTube, routes beyond starter, tests/CI/deployment config or business logic. |
 | 1 | Universal UI foundation | Review UI/UX standards, approve affected TBD-008 values; establish theme, typography, accessible primitives, reusable states; no live integration. Verify responsive and keyboard checks. |
-| 2 | Isolated technical POC | Test actual TV browser, official embed, start/ended/error/autoplay, Cast feasibility, basic cross-device command and celebration presentation as authorized. Record pass/fail and device model/browser. G01–03, G06, G08. No production schema assumed. |
+| 2 | Isolated technical POC | Test actual TV browser, official embed, start/ended/error/autoplay, basic cross-device command and celebration presentation as authorized. Record pass/fail and device model/browser. G01/G03, G06, G08. No production schema assumed. |
 | 3 | Supabase setup | Connection and environment validation; secure server/browser boundary. No speculative production migrations. |
 | 4 | Database migrations | Final domain, schema, RLS/RPC and security contracts approved; migrate local/test database, verify repeatable clean setup and concurrency/security. |
 | 5 | Host auth | Email/password; resolve verification/reset and security. Test login/logout, access denial and recovery. |
@@ -62,13 +61,12 @@ Each phase needs explicit user instruction, a bounded plan, relevant resolved sp
 | 9 | Queue | Transactional FIFO/priority and duplicate confirmation, moderation, cancellation, committed protection. Concurrent mutation tests. |
 | 10 | Realtime | Room-scoped notifications, canonical refetch, missed-event and reconnect handling, host presence. |
 | 11 | Playback engine | Authorized executor, state machine, countdown, stop/skip/restart, timeout exception, failure handling, lease transfer and idempotent events. |
-| 12 | TV browser display | Dedicated screens, direct URL auth, remote navigation, actual TV tests, recovery; G01/G03/G04. |
+| 12 | TV browser display | Dedicated screens, short URL and host approval, remote navigation, actual TV tests, recovery; G01/G03/G04. |
 | 13 | Entertainment scoring | Approved band distribution, resolved eligibility and one-time score persistence, 5-second reveal, optional original/licensed sound, no rankings. |
-| 14 | Native Cast | Only after G02 proves support; single authorized executor and presentation transitions. No unofficial workaround; obtain scope revision if infeasible. |
 | 15 | Session history | Read-only retained rooms, songs, singers and scores; privacy and provider compliance, cancelled records. |
 | 16 | Integrated verification and deployment | All acceptance tests, devices, security, quotas, accessibility, lint/typecheck/build, integration and E2E tests; hosting terms verified; owner authorizes deployment. |
 
-Scaffolding and product implementation are different activities. Do not retroactively treat Phase 0 as evidence that TV, Cast, backend, or playback works.
+Scaffolding and product implementation are different activities. Do not retroactively treat Phase 0 as evidence that TV, backend, or playback works.
 
 ## 5. Base template guardrails (Phase 0)
 
@@ -85,7 +83,7 @@ Exit: actual install, dev server render, Tailwind/shadcn smoke check, lint/typec
 3. Routes, screen specifications and user flows.
 4. Domain contracts: business logic, room lifecycle, queue management, playback lifecycle, scoring rules.
 5. Architecture: system design, realtime sync, display ownership, security, ADRs.
-6. Integration specs and isolated technical validation: YouTube, Cast, TV browser.
+6. Integration specs and isolated technical validation: YouTube, TV browser.
 7. Database schema: deterministic tables, constraints, RLS, RPC, migrations plan.
 8. Updated implementation guidelines and AGENTS.md, changelog and explicit owner approval.
 
@@ -94,7 +92,7 @@ Before dependent work, reconcile old IMPLEMENTATION_GUIDELINES.md with decisions
 ## 7. Acceptance and release gates
 
 - Product-level scenarios AC-01–16 in requirements.md.
-- G01–08 in decision_register.md, with actual evidence for device and provider integration.
+- G01, G03–G08 in decision_register.md, with actual evidence for device and provider integration.
 - Domain acceptance: room and identity invariants; correct cancellation/priority/duplicate behavior; no double advancement; no stale display authority; explicit start after idle; host absent failure exception bounded by resolved timeout; recovery preserves queue.
 - Security acceptance: RLS/RPC integration tests and cross-room/role denial, secret separation, revoked credential denial, direct URL cannot authorize by room code alone.
 - UI acceptance: mobile navigation and TV readability, keyboard/D-pad where supported, loading/error/empty/reconnect states, no obscured player, accessible confirmations.

@@ -59,7 +59,7 @@ Use semantic Tailwind/shadcn tokens rather than hardcoded feature colors. Contra
 | Host dashboard | Active room resume/create, history, account. |
 | Room singer | Home, Search, Queue, My Songs (approved). |
 | Host management | Additional controls, room settings, invitations, display status, singer moderation and queue management. Host can participate in same singer shell. |
-| TV display | Direct display URL or Cast, presentation and required local playback activation; not a third human role. |
+| TV display | Open the short URL, wait for host approval, then present playback and any required local activation. |
 
 Proposed route map, not final (TBD-020):
 
@@ -86,7 +86,6 @@ Routes/links do not replace server authorization. The old /remote and /host prop
 | Tablet | Flexible two-column content where useful; same primary destinations. |
 | Desktop | Host management expanded workspace/sidebar rather than excess nested panels; preserve shared singer actions. |
 | TV | Independent landscape shell; large readable names and status, focus order suitable for remote/D-pad; unobstructed video. |
-| Cast | Dedicated receiver presentation consistent with TV states, only within verified official playback compatibility. |
 
 Use CSS responsive layout; avoid fixed viewport assumptions. Proposed breakpoints follow installed Tailwind conventions initially, then validate actual target screens. Test small phone width, portrait/landscape, safe areas, keyboard, TV viewport/overscan and reduced motion. TV browser compatibility is explicitly untested.
 
@@ -177,11 +176,11 @@ Room settings: countdown 3–10s (default 5), scoring enabled by default with ho
 
 ## 12. Display connection and ownership
 
-Approved direct URL and Cast (UX30). Host sees display connection instructions, direct URL action and Cast device selection where supported. Do not include separate pairing-code flow. Direct URL does not mean public authority; secure credential design TBD-004. Never include privileged tokens in singer join QR.
+The host can copy the short TV URL `/room/[code]/display` (UX30). Opening it on a new TV shows “Waiting for host approval”. The host sees the pending browser/device description when available, request time, and Approve and Decline actions. No pairing code or secret in the URL. Keep the singer QR separate.
 
 One active display. Transfer requires host confirmation with current and requested device context when available. Warn about interruption; transfer during playback enters recovery and host chooses restart or skip. Do not show new display as active before authorization and acknowledgement.
 
-TV browser and official Cast support require actual feasibility validation; if unavailable show truthful unsupported/connection error rather than presenting successful playback.
+Show a clear message for declined, expired, offline or unsupported displays. Let the TV retry after a refusal or expiry only through a fresh request. Verify TV browser support on actual devices.
 
 ## 13. Television presentation
 
@@ -232,7 +231,7 @@ Aim for WCAG AA contrast and keyboard accessibility; verify actual interfaces. T
 - Search explicit submission, no preview, duplicate confirmation, independent normal/priority actions and URL fallback.
 - Priority changes pending order without disturbing announced singer; accurate state feedback and accessible reorder controls.
 - Host can participate and manage; actions differentiate Stop session vs Stop My Song, confirmation flows clearly explain effects.
-- Direct URL/Cast states truthful, authorization and transfer/recovery tested on actual supported devices.
+- Test first approval, decline, expiry, transfer, connection status and recovery on supported TVs.
 - TV has unobstructed official video, legible countdown, five-second score display, optional sound, clear idle/error/recovery/closed states.
 - No rankings, no microphone scoring claims, no unapproved exact defaults.
 - Loading/empty/error/connection states, keyboard/D-pad where supported, contrast, reduced motion, focus management verified.

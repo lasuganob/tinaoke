@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { randomUUID } from "node:crypto";
+import { randomBytes, randomUUID } from "node:crypto";
 
 export async function testPlayback({ c, observer, room, owner, singer, sync, firstTab, connect, db }) {
   await c.query("update reservations set status='cancelled',terminal_at=now() where status='committed'");
@@ -7,6 +7,7 @@ export async function testPlayback({ c, observer, room, owner, singer, sync, fir
   const tv = await connect(db);
   for (const role of ["anon", "authenticated"]) {
     await tv.query("set role " + role);
+    await assert.rejects(tv.query("select public.tv_request('ABC234','REQUEST',null,null)"),{code:"42501"});
     await assert.rejects(tv.query("select public.display_playback($1,'POLL','{}',null)",[room]),{code:"42501"});
     await assert.rejects(tv.query("select public.tv_display('ABC234','POLL','{}',null)"),{code:"42501"});
     await assert.rejects(tv.query("select public.reconcile_playback($1)",[room]),{code:"42501"});
@@ -30,9 +31,51 @@ export async function testPlayback({ c, observer, room, owner, singer, sync, fir
   assert.ok((await human("ISSUE")).error);
   await sync(owner.id);
   assert.ok((await control("START")).error);
-  const token = (await human("ISSUE")).token;
-  secret = (await display("CLAIM",{},token)).credential;
-  assert.ok(secret);
+  const proof = () => randomBytes(32).toString("hex");
+  const request = async (key, action="REQUEST",code="ABC234") => (await tv.query(
+    "select public.tv_request($1,$2,$3,'Chrome on Android TV') result",[code,action,key])).rows[0].result;
+  const status = key => request(key,"STATUS");
+  assert.ok((await human("ISSUE")).error);
+  const token=proof();
+  assert.equal((await request(token)).status,"pending");
+  assert.equal((await request(token)).status,"pending");
+  assert.equal((await status(proof())).status,"denied");
+  assert.equal((await request(token,"STATUS","ZZZ234")).status,"denied");
+  const pending=await human("READ");
+  assert.equal(pending.claims.length,1);
+  assert.equal(pending.occupied,false);
+  const firstClaim=pending.claims[0].id;
+  await sync(singer.id);
+  assert.deepEqual((await human("READ")).claims,[]);
+  assert.ok((await control("APPROVE",{claim:firstClaim})).error);
+  await sync(owner.id);
+  assert.ok((await display("POLL",{},token)).error);
+  assert.ok((await control("DECLINE",{claim:firstClaim})).ok);
+  assert.equal((await status(token)).status,"declined");
+  const expired=proof();
+  await request(expired);
+  const old=(await human("READ")).claims[0].id;
+  await c.query("update display_sessions set created_at=now()-interval '6 minutes' where id=$1",[old]);
+  assert.ok((await control("APPROVE",{claim:old})).error);
+  assert.equal((await status(expired)).status,"expired");
+  let approved=proof(), competing=proof();
+  await request(approved);
+  await request(competing);
+  const [first,second]=(await human("READ")).claims;
+  const ownerTab=await connect(db);
+  await ownerTab.query("set role authenticated");
+  await ownerTab.query("select set_config('test.actor',$1,false)",[owner.id]);
+  const sameContext=await read();
+  const decisions=await Promise.all([observer,ownerTab].map(async (tab,i) =>
+    (await tab.query("select public.playback_control($1,'APPROVE',$2) result",
+      [room,{request:randomUUID(),context:sameContext,claim:i ? second.id : first.id}])).rows[0].result));
+  assert.equal(decisions.filter(d=>d.ok).length,1);
+  if (decisions[1].ok) [approved,competing]=[competing,approved];
+  assert.equal((await status(competing)).status,"expired");
+  assert.ok((await display("POLL",{},approved)).error);
+  secret=(await status(approved)).credential;
+  assert.ok(secret && secret!==approved);
+  assert.equal((await status(approved)).status,"denied");
   assert.ok((await display("POLL",{},"0".repeat(64))).error);
   const idle = await poll();
   assert.equal(idle.room,"Test");
@@ -101,13 +144,20 @@ export async function testPlayback({ c, observer, room, owner, singer, sync, fir
   await c.query("update playback_state set updated_at=now()-interval '35 seconds'");
   assert.equal((await poll()).type,"CLEAR");
   await event("CLEARED");
-  const other = await display("CLAIM",{},(await human("ISSUE")).token);
-  assert.ok(other.pending);
-  assert.ok((await display("POLL",{},other.credential)).pending);
-  const claim = (await human("READ")).claims[0].id;
+  const declined=proof();
+  await request(declined);
+  const occupied=await human("READ");
+  assert.equal(occupied.occupied,true);
+  assert.ok((await control("APPROVE",{claim:occupied.claims[0].id})).error);
+  assert.ok((await control("DECLINE",{claim:occupied.claims[0].id})).ok);
+  assert.ok((await poll()).ready);
+  const other=proof();
+  await request(other);
+  assert.equal((await status(other)).status,"pending");
+  const claim=(await human("READ")).claims[0].id;
   assert.ok((await control("TRANSFER",{claim})).ok);
   assert.ok((await poll()).error);
-  secret = other.credential;
+  secret=(await status(other)).credential;
   assert.ok((await event("READY")).ok);
   assert.equal((await read()).phase,"RECOVERY");
   assert.ok((await control("RESTART")).ok);
@@ -120,8 +170,10 @@ export async function testPlayback({ c, observer, room, owner, singer, sync, fir
   const reconcile = async () => tv.query("select public.reconcile_playback($1)",[room]);
   await reconcile();
   assert.equal((await read()).phase,"RECOVERY");
-  const replacement = await display("CLAIM",{},(await human("ISSUE")).token);
-  secret = replacement.credential;
+  const replacement=proof();
+  await request(replacement);
+  assert.ok((await control("APPROVE",{claim:(await human("READ")).claims[0].id})).ok);
+  secret=(await status(replacement)).credential;
   await event("READY");
   await control("RESTART");
   await due();
@@ -185,5 +237,9 @@ export async function testPlayback({ c, observer, room, owner, singer, sync, fir
   assert.equal((await read()).phase,"IDLE");
   assert.equal((await c.query("select * from scores")).rowCount,before);
   assert.ok((await control("START")).error);
-  console.log("Playback tests passed");
+  for(let n=0;n<10;n++){
+    if ((await request(proof())).status==="limited") break;
+  }
+  assert.equal((await request(proof())).status,"limited");
+  console.log("TV approval and playback tests passed");
 }

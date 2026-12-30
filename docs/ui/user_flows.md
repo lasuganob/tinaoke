@@ -19,7 +19,7 @@ flowchart TD
   B -->|No| D[Create named room with defaults]
   D --> C
   C --> E[Share code or QR]
-  C --> F[Authorize one TV display via URL or Cast]
+  C --> F[Host approves the TV browser request]
   E --> G[Singer enters name and color]
   G --> H[Search or paste YouTube URL]
   H --> I[Reserve or priority reserve]
@@ -49,7 +49,7 @@ The host may create and share before a TV is available. The display and reservat
 | F02 | Create or resume room | Host | HST-01–03 | ROOM-001–006 |
 | F03 | Invite and join | Host, singer | HST-05, PUB-05, SNG-01 | ROOM-003, SINGER-001–004 |
 | F04 | Host participates | Host | SNG-02/05, HST-03 | SINGER-007 |
-| F05 | Connect direct TV URL or Cast | Host, display | HST-04, TV-01 | DISP-001–003/007 |
+| F05 | Connect TV browser with host approval | Host, display | HST-04, TV-01 | DISP-001–003/007 |
 | F06 | Search and reserve | Singer, host | SNG-02/03/04, SH-01 | MEDIA-001–007, QUEUE-001–009 |
 | F07 | Reprioritize, reorder, remove | Singer, host | SNG-03/04, HST-03 | QUEUE-002–009 |
 | F08 | Start and automatic advancement | Host, display, singers | HST-03, TV-01–07/11, SNG-01 | PLAY-001–003/012, SCORE |
@@ -117,17 +117,17 @@ The host may create and share before a TV is available. The display and reservat
 
 ### F05 — Connect display
 
-**Preconditions:** owner has active room. TV/Cast hardware and official integration require G01–04. Direct URL authority TBD-004.
+**Preconditions:** active room and reachable HTTPS origin. Hardware checks remain under G01/G03/G04.
 
-1. Open HST-04; choose TV browser direct URL or Cast device.
-2. For direct URL, open actual authorized link on target TV. For Cast, select supported receiver only after validation; no separate device-pairing-code UI.
-3. Display requests/establishes authorized ownership according to security contract; room code alone insufficient.
-4. If no other active display, verify ownership and report actual connected state, TV-01.
-5. If a display already active, keep existing executor until owner confirms transfer (F12).
-6. Unsupported or unauthorized display shows error; host sees truthful status and can retry.
+1. Host opens HST-04 and copies the short URL ending in `/room/[code]/display`.
+2. Open the URL on the TV. A new browser requests access and shows “Waiting for host approval”.
+3. The host reviews the request time and available browser/device hints, then chooses Approve or Decline. No pairing code is needed.
+4. Always require approval for a new display. If a display is already active, apply the transfer warning and confirmation in F12 before revoking it.
+5. Approval automatically connects only the requesting browser. Show TV-01 after readiness. The host must still press Start after idle.
+6. Decline or expiry leaves any current display unchanged. Offer a fresh request. A host reconnect refetches pending requests.
 7. If local activation needed for player, display offers activation per F17.
 
-**Acceptance:** one authorized display; guests cannot claim playback. Cast failure cannot be worked around via unofficial streams.
+**Acceptance:** only the approved TV obtains playback authority. A copied URL can request access but cannot transfer ownership.
 
 ### F06 — Search and reserve
 
@@ -299,7 +299,7 @@ flowchart TD
 - **Search quota:** explicit search returns quota error → show permitted cache data only if available and valid, otherwise URL fallback and appropriate retry guidance. URL fallback may itself need official API metadata; do not promise it always works. Current quota/cache limits TBD-005/G06.
 - **Autoplay:** if player refuses autoplay, TV-10 shows local activation; retain current reservation and canonical state, notify host. Do not auto-skip on browser user-activation failure alone.
 - **Temporary network/service outage:** show reconnect/retry, preserve queue; distinguish from song-specific unavailable video. Do not drain all pending reservations using repeated timeout skips. Bounds/classification TBD-012.
-- **Unsupported TV/Cast:** show clear unsupported reason and prevent unverified ownership/play; isolate technical feasibility tests. Scope revision requires owner approval.
+- **Unsupported TV:** show clear unsupported reason and prevent unverified ownership/play; isolate technical feasibility tests. Scope revision requires owner approval.
 
 ## 5. Scope-sensitive alternate paths
 
@@ -337,7 +337,7 @@ flowchart TD
 | Explicit leave or host remove current singer | Cancel pending, stop active, advance | F14 |
 | Scoring disabled, then new room | No score reveal when disabled per resolved timing; next room defaults enabled | F15 |
 | Close while pending, read history | Cancel and retain pending; permanently closed; no new mutations | F16 |
-| Unsupported Cast / quota exceeded / autoplay blocked | Honest feedback; no unofficial workaround or false advancement | F05/F17 |
+| Unsupported TV browser / quota exceeded / autoplay blocked | Honest feedback and recovery instructions | F05/F17 |
 
 Do not execute or mark these tests passed until relevant domain and technical contracts exist and actual testing is performed.
 

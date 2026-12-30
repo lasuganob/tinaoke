@@ -29,7 +29,7 @@ export function TvScreen({ code }: { code: string }) {
   const playing = phase && ["LOADING", "PLAYING", "BUFFERING", "PAUSED", "BLOCKED"].includes(phase);
 
   useEffect(() => {
-    // Avoid consuming a one-time URL during React's development effect probe.
+    // Wait for the mounted tab before opening a display request.
     const id = window.setTimeout(() => {
       if (!slot.current) return;
       if (!window.isSecureContext || !window.crypto?.randomUUID) {
@@ -63,9 +63,12 @@ export function TvScreen({ code }: { code: string }) {
 
     {phase === "BLOCKED" && <button ref={button} className={action} onClick={() => engine.current?.activate()}>Play on TV</button>}
     {!data && <section className="my-auto space-y-6 text-center">
-      <h1 className="text-4xl font-semibold">{view.pending ? "Waiting for host approval" : view.message}</h1>
-      {view.pending && <p>TV request {view.pending}</p>}
-      {view.terminal && <button className={action} ref={button} onClick={() => location.reload()}>Reconnect</button>}
+      <h1 role="status" className="text-4xl font-semibold">{view.pending ? "Waiting for host approval" : view.message}</h1>
+      {view.pending && <>
+        <p className="font-mono tracking-widest">{code}</p>
+        <p>Approve this TV in host management. Requests expire after five minutes.</p>
+      </>}
+      {view.terminal && <button className={action} ref={button} onClick={() => location.reload()}>Request access again</button>}
     </section>}
 
     {phase === "IDLE" && data && <section className="my-auto flex flex-wrap items-center justify-evenly gap-8">

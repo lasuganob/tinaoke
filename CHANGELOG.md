@@ -4,18 +4,27 @@ All notable specification and, once authorized, implementation changes are docum
 
 ## [Unreleased]
 
+### Phase 15 session history
+
+- Added owner-only closed session list and read-only details through migration 0013. The dashboard links to recent sessions and the complete list. History preserves reservation outcomes and stored scores when provider details expire.
+
+### Fixed
+- TV startup now identifies unavailable Supabase functions and configuration failures, limits retries before connection, and preserves the lease watchdog during playback.
+
 ### Added
+- **Short TV links and host approval**
+  - The short TV URL opens a host approval request. The first display and any replacement require approval. Migration 0012 binds requests to secure browser cookies, disables legacy claims and rotates credentials on approval. Host management shows pending device hints and times. Added database, HTTP and display tests.
 - **Phase 13 - Entertainment scores**
   - Added migration 0011 with uniform integer selection inside the approved bands, private active-room score lists and the captured sound preference for the authorized display.
   - Added a deadline-bound TV score reveal, optional original Web Audio sparkle and personal scores under My Songs. No microphone, ranking or new audio dependency.
   - Added score distribution, immutability, visibility, setting capture and display sound checks.
 - **Phase 12 - TV browser (local implementation, hardware validation pending)**
-  - Added migration 0010, private link issuance, HTTPS display exchange, scoped secure cookies and an independent room display route.
+  - Added migration 0010, HTTPS display exchange, scoped secure cookies and an independent room display route.
   - Added the official YouTube IFrame player, generation-bound callbacks, lease expiry handling, TV presentation, public singer QR and native pause/resume acknowledgments.
-  - Added TV executor simulation and expanded PostgreSQL tests. No Cast, celebration audio, deployment or scheduler changes.
+  - Added TV executor simulation and expanded PostgreSQL tests. No celebration audio, deployment or scheduler changes.
 - **Phase 11 - Playback engine (local implementation)**
   - Added migration 0009, phase-aware host controls and singer Stop My Song. Database transitions enforce explicit Start, captured settings, acknowledged commands, single completion, failure handling and recovery.
-  - Added server-only display and reconciliation RPCs, one-use launch credentials, pending takeover approval and epoch checks. No TV route, scheduler, service credentials or remote changes.
+  - Added server-only display and reconciliation RPCs, display sessions, takeover approval and epoch checks. No TV route, scheduler, service credentials or remote changes.
   - Extended standalone PostgreSQL tests with simulated player events and a simultaneous Skip/ENDED race.
 - **Phase 10 — Realtime room sync (P02/P18, local only)**
   - Added migration 0008 for authenticated revision checks and database-timed host presence. Active singer and management screens reconcile after subscription, notices and reconnects.
@@ -61,7 +70,7 @@ All notable specification and, once authorized, implementation changes are docum
   - Recorded owner approvals for P01–P21 (including P12 amending BR04), extra schema timings, Phase 2 deferral, and Phase 3 test project boundary in [implementation_parameters.md](docs/product/implementation_parameters.md) and [decision_register.md](docs/product/decision_register.md).
 
 ### Known limitations / Deferred
-- **Phase 2 (G01–G03, G06, G08):** Explicitly deferred until physical TV/Cast hardware and YouTube API credentials are available. No device/Cast/policy validation claimed.
+- **Phase 2 (G01, G03, G06, G08):** Explicitly deferred until physical TV hardware and YouTube API credentials are available. No device/policy validation claimed.
 - **Phase 3 live check:** `.env.local` is not configured in this workspace; live Supabase connection test skipped/pending owner credentials.
 - **Phase 4 SQL execution:** `docker`, `supabase` CLI, and `psql` are not installed locally; SQL migration execution, RLS policy tests, and concurrency tests are NOT yet executed. No remote push performed.
 
@@ -78,7 +87,7 @@ All notable specification and, once authorized, implementation changes are docum
 
 ### Known limitations
 - All proposed parameters, exact schema/paths/API/state controls and additional safeguards need affected owner approval.
-- Physical TV/Cast, playback, realtime, auth and database validations not executed; provider official documentation reviewed but actual project quota/terms/rights not validated. No source code or migrations generated.
+- Physical TV, playback, realtime, auth and database validations not executed; provider official documentation reviewed but actual project quota/terms/rights not validated. No source code or migrations generated.
 
 ## [0.2.0] — 2026-12-30
 

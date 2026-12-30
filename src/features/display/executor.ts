@@ -1,8 +1,8 @@
-﻿import { z } from "zod";
+import { z } from "zod";
 import { IMPLEMENTATION_PARAMETERS } from "@/config/parameters";
 import { createSparkle } from "../scoring/sparkle";
 import { loadApi, mountPlayer } from "./player";
-import { capability, snapshot, type Snapshot, type PlayerEvent } from "./protocol";
+import { snapshot, type Snapshot, type PlayerEvent } from "./protocol";
 
 export interface View {
   data?: Snapshot;
@@ -13,19 +13,24 @@ export interface View {
   remaining?: number;
 }
 
-const claimReply = z.object({ displayId: z.uuid(), pending: z.boolean() });
-const resumeRecord = z.object({ displayId: z.uuid(), instance: z.uuid() });
+class DisplayUnavailable extends Error {}
+
+const decision = z.object({
+  status: z.enum(["prepared", "pending", "approved", "resume", "declined", "expired", "denied", "limited"]),
+  created: z.string().optional(),
+});
 const beat = IMPLEMENTATION_PARAMETERS.displayHeartbeatIntervalSeconds * 1000;
 const playingPhases = ["LOADING", "PLAYING", "PAUSED", "BUFFERING", "BLOCKED"];
 
 export function connectDisplay(code: string, slot: HTMLElement, render: (view: View) => void) {
   const sparkle = createSparkle();
   let completed: string | null = null;
-  const token = location.hash.slice(1);
   if (location.hash) history.replaceState(history.state, "", location.pathname);
   const storage = "tv:" + code;
   let instance = crypto.randomUUID() as string;
-  let displayId = "";
+  let access: "REQUEST" | "STATUS" | "ACTIVE" = "REQUEST";
+  let prepared = false;
+  let startupFailures = 0;
   let stopped = false;
   let running = false;
   let timer = 0;
@@ -91,17 +96,27 @@ export function connectDisplay(code: string, slot: HTMLElement, render: (view: V
         cache: "no-store", signal: controller.signal, redirect: "error",
       });
       if (res.status === 403 || res.status === 400) {
-        finish("Session ended or access denied. Ask the host for a new TV link.");
+        finish("Session ended or access denied. Request access again.");
         throw new Error();
       }
       if (res.status === 409) return null;
+      if (res.status === 503) {
+        const body = await res.json().catch(() => null);
+        if (body?.reason === "SERVER_CONFIG" || body?.reason === "SERVER_AUTH") {
+          throw new DisplayUnavailable("The host needs to check the server's Supabase key and TV permissions.");
+        }
+        if (body?.reason === "RPC_UNAVAILABLE") {
+          throw new DisplayUnavailable("Supabase cannot find the TV function. Check migration 0012 and the API schema cache.");
+        }
+        throw new DisplayUnavailable("The TV service is temporarily unavailable.");
+      }
       if (!res.ok) throw new Error();
       return await res.json() as unknown;
     } finally { clearTimeout(timeout); }
   }
   function enforceLease() {
     if (lease && Date.now() >= lease) {
-      finish("Display lease expired. Ask the host for a new TV link.");
+      finish("Display lease expired. Request access again.");
       return false;
     }
     return !stopped;
@@ -152,6 +167,31 @@ export function connectDisplay(code: string, slot: HTMLElement, render: (view: V
     running = true;
     let delay = 1000;
     try {
+      if (access !== "ACTIVE") {
+        const result = decision.parse(await post({ action: access }));
+        if (stopped) return;
+        switch (result.status) {
+          case "prepared":
+            if (prepared) return finish("Enable cookies in this browser to request TV access.");
+            prepared = true;
+            delay = 0;
+            return;
+          case "pending":
+            startupFailures = 0;
+            access = "STATUS";
+            paint({ pending: result.created || "pending" });
+            delay = 2000;
+            return;
+          case "declined": return finish("The host declined this TV request.");
+          case "expired": return finish("This TV request expired. Request access again.");
+          case "denied": return finish("Room unavailable. Check the link with the host.");
+          case "limited": return finish("Too many TV requests. Wait a minute before trying again.");
+          case "resume":
+          case "approved":
+            access = "ACTIVE";
+            paint({ message: "Connecting to the room…" });
+        }
+      }
       if (inflight) {
         const sentEvent = inflight;
         const reply = await post(sentEvent);
@@ -164,10 +204,6 @@ export function connectDisplay(code: string, slot: HTMLElement, render: (view: V
       const heartbeat = sent >= nextBeat;
       const response = await post({ action: "POLL", heartbeat });
       if (stopped) return;
-      if (z.object({ pending: z.literal(true) }).safeParse(response).success) {
-        paint({ pending: displayId.slice(0, 8) });
-        return;
-      }
       const data = snapshot.parse(response);
       const server = Date.parse(data.serverTime);
       lease = sent + Date.parse(data.leaseExpires) - server;
@@ -196,9 +232,20 @@ export function connectDisplay(code: string, slot: HTMLElement, render: (view: V
       }
       if (data.context.phase === "SCORING") delay = Math.min(delay, Math.max(100, countdownEnd - Date.now()));
       if (inflight) delay = 0;
-    } catch {
-      if (!stopped) paint({ ...view, offline: true });
-      delay = 1500;
+    } catch (error) {
+      if (stopped) return;
+      if (!lease) {
+        const message = error instanceof DisplayUnavailable
+          ? error.message : "Unable to reach the TV service. Check your connection.";
+        startupFailures++;
+        if (startupFailures >= 3) return finish(message);
+        paint({ message: message + " Retrying..." });
+        delay = startupFailures * 1500;
+      } else {
+        // Keep the active player's existing lease watchdog in charge of shutdown.
+        paint({ ...view, offline: true });
+        delay = 1500;
+      }
     } finally {
       running = false;
       if (!stopped) timer = window.setTimeout(cycle, delay);
@@ -214,21 +261,13 @@ export function connectDisplay(code: string, slot: HTMLElement, render: (view: V
 
   async function start() {
     if (location.protocol !== "https:") return finish("Open the secure HTTPS link from the host.");
-    if (token) {
-      const reply = claimReply.parse(await post({ action: "CLAIM", token: capability.parse(token) }));
-      displayId = reply.displayId;
-      if (navigator.locks) sessionStorage.setItem(storage, JSON.stringify({ instance, displayId }));
-    } else {
-      if (!navigator.locks) return finish("Ask the host for a fresh TV link.");
-      const stored = resumeRecord.parse(JSON.parse(sessionStorage.getItem(storage) ?? "null"));
-      instance = stored.instance;
-      displayId = stored.displayId;
-    }
-    if (stopped) return;
     if (!navigator.locks) { wake(); return; }
-    await navigator.locks.request(storage + instance, { ifAvailable: true }, async lock => {
+    await navigator.locks.request(storage, { ifAvailable: true }, async lock => {
       if (!lock) return finish("This display is already open in another tab.");
       if (stopped) return;
+      const stored = z.uuid().safeParse(sessionStorage.getItem(storage));
+      if (stored.success) instance = stored.data;
+      sessionStorage.setItem(storage, instance);
       await new Promise<void>(resolve => { release = resolve; wake(); });
     });
   }
@@ -236,7 +275,7 @@ export function connectDisplay(code: string, slot: HTMLElement, render: (view: V
   window.addEventListener("online", wake);
   document.addEventListener("visibilitychange", wake);
   void start().catch(() => {
-    if (!stopped) finish("Could not authorize this display. Check the server setup or request a new link.");
+    if (!stopped) finish("Could not authorize this display. Check browser storage and retry.");
   });
   return { stop, activate: () => { if (enforceLease()) player?.playVideo(); } };
 }

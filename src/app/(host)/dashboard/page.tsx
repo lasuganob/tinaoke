@@ -115,14 +115,14 @@ async function DashboardContent() {
             <div className="flex items-center gap-2">
               <History aria-hidden="true" className="size-5 text-primary" />
               <h2 className="font-display text-lg font-semibold text-foreground">
-                Closed sessions
+                <Link className="hover:underline" href="/history">Closed sessions · View all</Link>
               </h2>
             </div>
 
             {result.data.closed_rooms.length === 0 ? (
               <EmptyPanel
                 title="No closed sessions yet"
-                description="Ended rooms stay permanently retained here as read-only history (D17, UX50)."
+                description="Ended rooms appear here as read-only history."
               />
             ) : (
               <ul className="space-y-3">
@@ -133,7 +133,7 @@ async function DashboardContent() {
                   >
                     <div className="min-w-0">
                       <p className="truncate font-display text-base font-medium text-foreground">
-                        {room.name}
+                        <Link className="hover:underline" href={`/history/${room.id}`}>{room.name}</Link>
                       </p>
                       <p className="mt-0.5 text-xs text-muted-foreground">
                         Code {room.code} · Closed {formatUtcDate(room.closed_at)}

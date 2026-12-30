@@ -14,7 +14,7 @@ This document records approved product behavior, not a production implementation
 - Phones act as remotes; reserving songs MUST NOT interrupt the committed/current performance.
 - Host and singer are human roles; display is a technical executor, not another human role.
 - The product MUST use official YouTube APIs, accept advertisements, and avoid stream extraction, ad interference and offline video. Browser ad blocking, when present, is outside the application and is not a guaranteed feature.
-- TV browser and native Cast are target display methods; native Cast is validation-gated, not a demonstrated implementation.
+- The target display is an independent TV browser. Every new display requires host approval.
 - The microphone and speaker are external equipment. Entertainment scores are random and MUST NOT imply measured singing accuracy.
 - UI is modern entertainment, dark only, violet/pink, with mobile-first singer controls and dedicated landscape display. No public rooms, public singer profiles, leaderboard, or social discovery is required.
 
@@ -100,13 +100,13 @@ Conceptual lifecycle (proposed, not final enum): idle → countdown → loading 
 
 | ID | Requirement | Source |
 |---|---|---|
-| DISP-001 | Support direct TV browser URL and target native Cast. No separate pairing-code UI specified. | D06, UX15/30 |
+| DISP-001 | Provide a copyable short HTTPS link ending in `/room/[code]/display`. A new browser requests access and shows “Waiting for host approval”. No pairing code. | D06, UX15/30 |
 | DISP-002 | Only one authorized display executes playback in a room. Knowing room code alone must not authorize playback or event submission. | UX40; security safeguard |
 | DISP-003 | New display takes ownership only after host confirmation; during playback, enter recovery and offer restart or skip. | UX40, BR06 |
 | DISP-004 | Display reports player events; host and singer actions are authorized commands, not direct edits of queue state. | D05; architecture safeguard |
 | DISP-005 | Old display events cannot advance newer songs after transfer; duplicate end events cannot double-advance. | UX40; integrity safeguard |
 | DISP-006 | Present waiting/idle, announcement, playback, score, failure, recovery and closed-room experiences. Keep player unobstructed. | UX07–09, UX13, UX50 |
-| DISP-007 | Native Cast is not guaranteed until G02; if official embedding fails, obtain scope revision, do not bypass provider rules. | D06–08 |
+| DISP-007 | Show the verified host each request with time and available device hints. Approve connects only that browser after readiness checks. Decline or expiry permits a fresh request and leaves any active TV unchanged. | UX30/40 |
 
 ### SCORE and HISTORY
 
@@ -117,7 +117,7 @@ Conceptual lifecycle (proposed, not final enum): idle → countdown → loading 
 | SCORE-003 | Reveal score for 5 seconds, optional celebration sound, enabled by default. | UX09, UX25, UX38 |
 | SCORE-004 | No leaderboard or rankings. Clearly present scores as just-for-fun. | UX28, UX08 |
 | SCORE-005 | Preserve individual performance scores in room history; no score regeneration through refresh/reconnect (proposed integrity rule; eligibility/timing TBD-010). | UX14, D17 |
-| HIST-001 | Host can access retained session history of songs, singers and scores; closed rooms read-only. Guest historical access TBD-019. | UX14, UX50 |
+| HIST-001 | Host can access retained session history of songs, singers and scores; closed rooms read-only. Phase 15 excludes former guests from closed history. | UX14, UX50 |
 | HIST-002 | Retain cancelled pending reservation records on closure; do not represent them as completed performances. | BR11 |
 
 Approved score distribution: 70–79 = 3%; 80–84 = 7%; 85–89 = 20%; 90–94 = 35%; 95–99 = 33%; 100 = 2%. Uniform integer selection within band gives mean 91.585. No claims about singing skill.
@@ -162,7 +162,7 @@ Failure timeout, lease durations, cache TTL and identity expiry intentionally om
 
 ## 6. Architecture and nonfunctional expectations
 
-Established stack: Next.js App Router / React / strict TypeScript, Tailwind CSS, shadcn/ui, Lucide React, npm, Git; Supabase PostgreSQL/Auth/Realtime; Next.js server-side handlers and PostgreSQL RPC; Zod boundary validation; official YouTube Data API and IFrame Player API; qrcode.react for QR generation; Google Cast SDK subject to validation; Vercel target subject to applicable terms.
+Established stack: Next.js App Router / React / strict TypeScript, Tailwind CSS, shadcn/ui, Lucide React, npm, Git; Supabase PostgreSQL/Auth/Realtime; Next.js server-side handlers and PostgreSQL RPC; Zod boundary validation; official YouTube Data API and IFrame Player API; qrcode.react for QR generation; Vercel target subject to applicable terms.
 
 - **Consistency:** canonical PostgreSQL state, serialized mutations, idempotent request/event processing and stale ownership protection. Realtime is notification transport, not source of truth. Reconnect refetches canonical snapshot. Exact contract in future architecture/domain docs.
 - **Security:** RLS on exposed tables; verify membership, ownership, room state and action authorization for each operation. Keep secrets server-only; no service keys in client bundles. Direct URL is not a public authorization credential. Do not store raw sensitive tokens in logs.
@@ -192,7 +192,7 @@ Established stack: Next.js App Router / React / strict TypeScript, Tailwind CSS,
 | AC-13 | Closing cancels and records pending reservations; closed room cannot reopen or accept mutations; history is read-only. |
 | AC-14 | Cross-room access, forged singer identity, unauthorized host actions and display claims denied. |
 | AC-15 | Search only submits explicitly; quota failure exposes URL fallback; video errors visibly distinguish blocked/recovery states. |
-| AC-16 | Actual TV and Cast capabilities documented against gates G01–G08; unreconciled critical failures prevent affected release. |
+| AC-16 | Actual TV browser capabilities documented against gates G01, G03–G08; unreconciled critical failures prevent affected release. |
 
 ## 8. Readiness and unresolved boundaries
 

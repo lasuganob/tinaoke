@@ -20,7 +20,7 @@ Sources: [requirements](../product/requirements.md), [feature scope](../product/
 | HST-01 | Dashboard | Host | Create/resume, recent history |
 | HST-02 | Create room | Host | Name and defaults |
 | HST-03 | Control center | Owner | Playback, queue and display status |
-| HST-04 | Connect display | Owner | URL/Cast, transfer |
+| HST-04 | Connect display | Owner | Copy short URL, review requests, approve, decline or confirm transfer |
 | HST-05 | Room settings, invite, singers | Owner | Configure and moderate |
 | HST-06 | History list | Host | Retained rooms |
 | HST-07 | Session details | Owner | Read-only songs/singers/scores |
@@ -125,11 +125,11 @@ Check narrow phone and larger viewport, safe areas, keyboard and zoom, screen-re
 
 ### HST-04 — Connect display (sheet/section)
 
-**Content:** direct TV browser URL instructions and Copy Link, Cast device action only where supported, connection status, current authorized display context if available. No separate device-pairing-code UX.  
-**Security:** link credential issuance/expiry/revocation TBD-004; join QR must not contain display authority. Copy action uses actual permitted link only.  
-**Transitions:** authorized display → confirmed connected; second claimant → SH-08; transfer during playback → recovery (host restart/skip).  
-**States:** not connected, authorizing, unsupported browser/receiver, rejected, connected, transfer pending, interrupted.  
-**Acceptance:** one active display; no automatic takeover; show Cast as unsupported rather than pretend if G02 fails. Actual target TV/Cast validation G01–04 outstanding.
+**Content:** Copy TV link, instructions for entering the short HTTPS URL, current display status and pending TV requests. Show request time and available browser/device hints with Approve and Decline. No pairing code.
+**Security:** the link contains only the room path. Treat browser labels as unverified. Keep the singer QR separate. Verify the room owner and the exact request on every decision.
+**Transitions:** first approval connects the requesting TV automatically. When another TV owns the lease, require SH-08 before replacing it. Decline or expiry preserves current ownership.
+**States:** disconnected, waiting for host approval, declined, expired, unsupported, approved and connecting, ready, transfer pending, interrupted.
+**Acceptance:** pending requests have no playback authority. Show ready only after player acknowledgment. Verify on actual hardware under G01, G03 and G04.
 
 ### HST-05 — Room settings, invite and singers (sections/sheets)
 
@@ -147,7 +147,7 @@ Check narrow phone and larger viewport, safe areas, keyboard and zoom, screen-re
 
 **Content:** read-only room summary, chronological song/reservation records and statuses, singer names/colors as stored, individual entertainment scores where present. Cancelled, stopped, skipped and failed are distinguishable from completed; no score invented for unscored song.  
 **States:** loaded, empty history, missing allowed metadata, access denied, error. Provider metadata refresh/deletion compliance TBD-005/019; retain room record without inventing unavailable provider info.  
-**Acceptance:** read-only; no reopen, edit, leaderboard or new reservation actions. Owner-only; former singer history access TBD-019. Outcome of active song at close TBD-009.
+**Acceptance:** read-only; no reopen, edit, leaderboard or new reservation actions. Phase 15 restricts both history pages to the owner. Show stored outcomes in reservation order.
 
 ### HST-08 — Account settings (R09)
 
@@ -192,9 +192,9 @@ Check narrow phone and larger viewport, safe areas, keyboard and zoom, screen-re
 **Content:** singer name and color same constraints as PUB-05, name locked warning, Continue/Cancel. Trigger before first reservation, not before administration or browsing.  
 **Acceptance:** host keeps administrative rights, associated singer identity cannot be assigned by unverified client; no conventional second login. Resume reservation intent only once; cancellation changes no queue. Name collision and normalization follow singer rules.
 
-## 7. TV display presentation (R15/R16)
+## 7. TV display presentation (R15)
 
-TV is a technical executor. One authorized display per room. Independent landscape shell; minimum usable dimensions determined after actual device tests. No embedded custom overlays or lyrics; official player remains visible and unobstructed with its own controls/ads. No remote search or guest administration on TV. D-pad focus for required local actions.
+Before approval, show the room code and “Waiting for host approval”. Show retry for a declined or expired request. Keep private content hidden. After approval, connect automatically and use an independent landscape shell with D-pad focus. Keep the official player, controls and ads unobstructed. No remote search or guest administration on TV.
 
 | ID | Presentation state | Required visible information / interaction | Transition or constraint |
 |---|---|---|---|
@@ -211,7 +211,7 @@ TV is a technical executor. One authorized display per room. Independent landsca
 | TV-11 | Idle | Queue empty or session stopped, invite/reserve guidance and host Start required | New reserve alone does not auto-play |
 | TV-12 | Closed/denied | Session ended or generic no authority message; stop execution | No reopen, no subsequent song launch |
 
-Additional connection presentations: authorizing, disconnected/reconnecting, unsupported. Do not publish a working Cast control until verified. Timing, event/state mapping, and transfer fences are architectural/domain concerns, not local TV timer assumptions. Score sound is optional host setting, original or authorized asset, no overlapping YouTube audio. No microphone capture, pitch analysis or scoring claim.
+Additional connection presentations: authorizing, disconnected/reconnecting, unsupported. Timing, event/state mapping, and transfer fences are architectural/domain concerns, not local TV timer assumptions. Score sound is optional host setting, original or authorized asset, no overlapping YouTube audio. No microphone capture, pitch analysis or scoring claim.
 
 ## 8. Shared dialogs and feedback
 

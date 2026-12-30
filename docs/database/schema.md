@@ -135,7 +135,7 @@ Check pointer required COUNTDOWN,LOADING,PLAYING,PAUSED,BUFFERING,BLOCKED,ERROR,
 |---|---|---|
 | id | uuid PK | |
 | room_id | uuid NN | FK rooms |
-| method | text NN | tv_browser,cast |
+| method | text NN | tv_browser |
 | credential_hash | bytea NN | UNIQUE; no raw credentials |
 | status | text NN | pending,active,revoked,expired |
 | epoch | bigint? | active requires nonnull >0 |
@@ -144,10 +144,10 @@ Check pointer required COUNTDOWN,LOADING,PLAYING,PAUSED,BUFFERING,BLOCKED,ERROR,
 | revoked_at | timestamptz? | terminal |
 | label | text? | sanitized optional device label |
 
-UNIQUE(room_id,id), partial unique(room_id) WHERE status=active; UNIQUE(room_id,epoch) for nonnull epochs. index(status,lease_expires_at). Expire status inside locked claim/reconciler, no partial index with volatile now(). Backend checks expiry at every operation. Pending claim not executor, expires via launch/claim deadline.
+UNIQUE(room_id,id), partial unique(room_id) WHERE status=active; UNIQUE(room_id,epoch) for nonnull epochs. index(status,lease_expires_at). Expire status inside locked claim/reconciler, no partial index with volatile now(). Backend checks expiry at every operation. Pending browsers have no lease or execution rights.
 
-### display_launch_tokens
-id uuid PK; room_id uuid NN FK; issued_by_identity_id uuid NN FK; token_hash bytea NN UNIQUE; method text NN; expires_at timestamptz NN; consumed_at/revoked_at timestamptz?; created_at timestamptz NN; pending_display_id uuid? composite FK same room. Single-use atomic consume; token/claim expiry P04. index(expires_at). No raw secret in logs, no query string tokens.
+### Pending display requests (migration 0012)
+Bind a pending request to one room, browser proof hash, expected display epoch, creation and expiry times, status and optional sanitized device hints. Record the owner decision and its time. A pending record has no execution rights. Lock the room before approving or declining, reject stale or already resolved requests, and rotate the proof on activation. Store no raw credentials. The display_sessions row stores request_epoch, request_hash, decided_at and decided_by. The server-only tv_request RPC uses REQUEST and STATUS. The playback_control RPC handles APPROVE, TRANSFER and DECLINE. Requests expire after five minutes.
 
 ### host_presence
 room_id uuid NN FK, host_identity_id uuid NN FK, client_instance_id uuid NN, last_seen_at timestamptz NN, revoked_at timestamptz?; PK(room_id,client_instance_id). Verify owner and session before heartbeat; index(room_id,last_seen_at). Expired heartbeat not room expiry. P02 prune operational rows per approved retention, not room history.
@@ -196,9 +196,9 @@ Common mutation args request_id uuid; room_id uuid where applicable; output resu
 | cancel_pending | reservation_id | own or owner; terminal cancelled |
 | request_playback_action | action,expected_attempt?,expected_generation,confirmed bool | owner or own Stop My Song; legal table |
 | host_heartbeat | client_instance_id | owner; update presence |
-| issue_display_launch | method | owner; server returns one-time secret only via safe handler |
-| claim_display | verified launch proof | server-only; issue pending/active scoped credential |
-| confirm_display_transfer | requested_display_id,expected_epoch,confirmed | owner |
+| request_display | room code, requesting browser context | server-only handler creates or resumes a pending request with no display authority |
+| display_request_status | browser-bound proof | server-only handler returns own decision and exchanges approved proof for scoped session once |
+| decide_display_request | request ID, expected epoch, approve or decline, transfer confirmation if occupied | verified owner only, including first display |
 | display_heartbeat | scoped proof,epoch | server-only, renew valid lease |
 | get_display_snapshot / poll_commands | scoped proof,epoch,after_seq | server-only, minimal current context |
 | report_display_event | scoped proof,event_id,epoch,generation,attempt_id?,command_id?,kind,safe payload | server-only; event dedup/fenced |
@@ -207,7 +207,7 @@ Common mutation args request_id uuid; room_id uuid where applicable; output resu
 | get_history / get_session_detail | cursor?/room_id | verified owner; read-only |
 | refresh/purge_media | catalog IDs or bounded batch | trusted provider maintenance; P05 |
 
-Internal functions commit_next, clear_current, create_attempt, complete_and_score, normalize_positions not exposed. Credential issuance uses handler CSPRNG/hash, DB stores only hash; repeat issue request must not return lost raw token from receipt, instead safely issue new request revoking old as appropriate (P04). Duplicate challenge return does not reserve. Use explicit API schemas and typed Zod validation before migration implementation.
+Internal functions commit_next, clear_current, create_attempt, complete_and_score, normalize_positions not exposed. Use cryptographically random browser proof and store only hashes. Never return secrets from idempotency receipts (P04). Duplicate challenge return does not reserve. Use explicit API schemas and typed Zod validation before migration implementation.
 
 ## 5. RLS and grants matrix
 Private canonical schema not exposed through PostgREST; revoke anon/authenticated table access and public function EXECUTE by default. Enable RLS defense-in-depth on sensitive tables; no direct browser writes. Harden private functions and allow approved projected RPCs or server-only API through least-privilege role. Use auth.uid verified identity for human context, service-only display/reconciler context cannot be asserted by browser JWT. Do not hand service-role token to browser.
@@ -218,7 +218,7 @@ Private canonical schema not exposed through PostgREST; revoke anon/authenticate
 | rooms history | owner only P19 | closure only; controlled provider metadata maintenance |
 | media | authorized search/room/history projection, valid nonexpired fields | server metadata service |
 | scores | own-room view permitted; owner history; no leaderboard | completion transaction only |
-| display sessions, launch, commands/events, receipts, counters | internal only except status projection/authorized command poll | restricted server/RPC |
+| display sessions, approval requests, commands/events, receipts, counters | internal only except status projection/authorized command poll | restricted server/RPC |
 | room_notices | active member or owner, RLS | trusted transaction only |
 | identities/name_claims | no raw public lookup | protected join/auth functions |
 
@@ -232,3 +232,7 @@ Never expose sensitive payloads through SELECT * RPC or view ignoring RLS. Verif
 5. Generate typed DB client after schema approved; version the migrations and update schema.md together.
 
 No SQL was executed, migration generated, connected project touched or production readiness asserted. See [acceptance tests](../testing/acceptance_tests.md).
+
+## Phase 15 closed history
+
+Migration 0013 adds authenticated read-only functions list_session_history() and get_session_history(uuid). Both require closed rooms owned by the current identity. Detail returns null for inaccessible rooms. The list includes sessions beyond the dashboard's 50 most recent. Detail orders by reservation time and ID, includes historical member names and colors, and joins stored scores only for completed songs. Unavailable, missing or expired catalog rows supply no provider fields. G06 refresh and purge verification remains open.

@@ -4,7 +4,7 @@ Version: 0.2.0 | Status: Proposed route contract for owner review | Date: 2026-1
 
 ## 1. Authority
 
-This document translates approved product behavior into a proposed Next.js App Router structure. It does not finalize TBD-020 (exact route names, screens, branding and sound). The approved four singer destinations are Home, Search, Queue and My Songs (UX04). Direct TV URL and Cast are approved (UX15/30); URL authorization remains TBD-004. Host and singer are human roles; display is not a human account.
+This document translates approved product behavior into a proposed Next.js App Router structure. It does not finalize TBD-020 (exact route names, screens, branding and sound). The approved four singer destinations are Home, Search, Queue and My Songs (UX04). UX15/30 approve the short TV URL with mandatory host approval. TBD-004 covers remaining security details. Host and singer are human roles; display is not a human account.
 
 Dependencies: [requirements](../product/requirements.md), [feature scope](../product/feature_scope.md), [decision register](../product/decision_register.md), [UI/UX standards](../../UI_UX_STANDARDS.md). Companion documents: [screen specifications](screen_specifications.md), [user flows](user_flows.md). If a later domain/security contract conflicts with an implementation detail here, stop and reconcile; do not silently change approved behavior.
 
@@ -40,8 +40,7 @@ Authentication and authorization MUST be independently validated server-side. Cl
 | R12 | /room/[code]/queue | Room | Valid singer or owner | SNG-03 | Shared queue, announced/current separate |
 | R13 | /room/[code]/my-songs | Room | Valid singer; owner prompted for identity if needed | SNG-04 | Personal reservations and scores |
 | R14 | /room/[code]/manage | Host room | Room owner | HST-03 | Host playback controls and moderation |
-| R15 | /room/[code]/display | TV | Authorized display | TV-01–TV-12 | Independent TV presentation |
-| R16 | No dedicated public URL proposed | Cast receiver | Authorized display | TV-01–TV-12 | Receiver-specific presentation, subject to G02 |
+| R15 | /room/[code]/display | TV | Public connection screen, host-approved session for playback | TV-01–TV-12 | Pending approval, then independent TV presentation |
 
 Proposed ancillary views (not independent routes initially): HST-02 Create room, HST-04 Connect display, HST-05 room settings/invite/singers, SNG-05 host singer identity gate, SH-01–SH-08 dialogs/status. Prefer sheet/modal/inline region as appropriate to viewport. Exact presentation is TBD-020; do not invent extra routes. A password reset completion route may be required by the chosen provider; define it with TBD-013 rather than guessing.
 
@@ -81,8 +80,7 @@ Proposed ancillary views (not independent routes initially): HST-02 Create room,
 ### Display
 
 - Independent shell, no public/host/singer navigation or search.
-- Direct TV URL requires authorized credential (TBD-004); room code alone is insufficient.
-- Receiver uses same approved presentation semantics only after G02 is demonstrated.
+- Open `/room/[code]/display` without credentials in the URL. The connection screen can request access. Only a verified host-approved browser session may load the protected display.
 - Local user-activation action where autoplay requires it, not unrestricted remote administration.
 - State transitions replace display content without requiring route changes, not separate URL per performance state.
 - When unauthorized, disconnected or closed, never execute a new song from stale local state.
@@ -99,9 +97,9 @@ Proposed ancillary views (not independent routes initially): HST-02 Create room,
 | Recoverable same-browser membership | Not applicable | Restore identity/reservations and current state | Not a singer credential |
 | Transient network loss | Reconnecting/retry | Preserve state as stale, block unverifiable actions | Recovery, no double advancement |
 | Explicit leave or removal | Return to join/ended message | Revoke live access; rejoin policy TBD-011 | Not applicable |
-| Closed room | Owner read-only history | Session ended; guest history access TBD-019 | Closed screen, stop playback |
+| Closed room | Owner read-only history | Session ended; former guests denied | Closed screen, stop playback |
 | Stale/invalid display authorization | No ownership status until verified | No playback authority | Stop/deny execution, no stale callbacks |
-| Unsupported Cast/browser | Show truthful unsupported state | No display authority | Error/instructions; never report ready falsely |
+| Unsupported TV browser | Show truthful unsupported state | No display authority | Error/instructions; never report ready falsely |
 
 Use generic, non-leaking errors for unauthorized or unknown resources. Do not fetch another room's content before validating access. Exact expired token and redirect mechanics remain TBD-004/007/013.
 
@@ -146,4 +144,4 @@ Route groups are organizational only. Own feature components outside routing con
 - Browser back/refresh does not mean leave; valid identity recovers.
 - No route from this document is built until the corresponding phase is explicitly authorized.
 
-Owner review: confirm route names and shell placement (TBD-020). Confirm auth, credentials, join code, expired/removed identity and guest history rules in related specifications. TV/Cast gates G01–04 remain untested.
+Owner review: confirm route names and shell placement (TBD-020). Confirm auth, credentials, join code, expired/removed identity and guest history rules in related specifications. TV gates G01/G03/G04 remain untested.

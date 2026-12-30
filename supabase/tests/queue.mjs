@@ -26,7 +26,7 @@ async function test() {
 
   await c.query("create schema auth; create function auth.uid() returns uuid language sql as $$ select current_setting('test.actor')::uuid $$;");
   await c.query("create publication supabase_realtime");
-  for (const n of [1, 2, 3, 7, 8, 9, 10, 11]) {
+  for (const n of [1, 2, 3, 7, 8, 9, 10, 11, 12, 13]) {
     const file = readdirSync(path).find(name => name.startsWith("202612300000" + String(n).padStart(2,"0") + "_"));
     // Standalone PostgreSQL has no Supabase Auth schema.
     await c.query(readFileSync(path + file, "utf8").replace("references auth.users(id) on delete set null", ""));
@@ -136,6 +136,29 @@ async function test() {
   assert.equal((await a()).error,"Denied");
   assert.equal((await c.query("select 1 from pg_publication_tables where pubname='supabase_realtime' and tablename='room_notices'")).rowCount,1);
   console.log("Queue, presence and notice RLS tests passed",db);
+  const history = async actor => {
+    await observer.query("select set_config('test.actor',$1,false)",[actor]);
+    return (await observer.query("select public.get_session_history($1) as detail",[room])).rows[0].detail;
+  };
+  const list = async () => (await observer.query("select public.list_session_history() as rooms")).rows[0].rooms;
+  assert.equal(await history(owner.id),null);
+  assert.deepEqual(await list(),[]);
+  await c.query("update rooms set status='closed', closed_at=now() where id=$1",[room]);
+  assert.equal(await history(singer.id),null);
+  assert.deepEqual(await list(),[]);
+  assert.equal(await history(stranger),null);
+  assert.deepEqual(await list(),[]);
+  assert.equal((await c.query("select has_function_privilege('anon','public.get_session_history(uuid)','execute') as allowed")).rows[0].allowed,false);
+  const {songs} = await history(owner.id);
+  assert.deepEqual((await list()).map(r=>r.id),[room]);
+  assert.equal(songs.length,(await c.query("select id from reservations where room_id=$1",[room])).rowCount);
+  assert.ok(songs.some(s=>s.status==='cancelled' && s.score===null));
+  assert.ok(songs.some(s=>s.status==='completed' && s.score>=70));
+  assert.ok(songs.some(s=>s.status==='completed' && s.score===null));
+  assert.ok(songs.some(s=>s.title));
+  await c.query("update media_catalog set fetched_at=now()-interval '32 days',refresh_due_at=now()-interval '8 days',expires_at=now()-interval '2 days'");
+  assert.deepEqual((await history(owner.id)).songs,songs.map(s=>({...s,title:null,channel:null})));
+  console.log("Session history tests passed");
 }
 test().catch(e=>{console.error(e.message,e.where,e.position);process.exitCode=1;})
   .finally(()=>Promise.all(connections.map(c=>c.end())));

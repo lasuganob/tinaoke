@@ -20,13 +20,14 @@ export const playbackView = z.object({
   retries: z.number().int(),
   reason: z.string().nullable(),
   continuation: z.enum(["idle", "advance"]).nullable(),
-  claims: z.array(z.object({ id: z.uuid(), created: z.string() })),
+  occupied: z.boolean().default(false),
+  claims: z.array(z.object({ id: z.uuid(), created: z.string(), label: z.string(), expiresIn: z.number().int().positive() })),
 });
 
 export const command = z.object({
   room: z.uuid(),
   action: z.enum(["START", "PAUSE", "RESUME", "RESTART", "SKIP", "STOP", "STOP_MINE",
-    "RETRY", "CONTINUE", "TRANSFER", "DECLINE"]),
+    "RETRY", "CONTINUE", "APPROVE", "TRANSFER", "DECLINE"]),
   context,
   request: z.uuid(),
   claim: z.uuid().optional(),

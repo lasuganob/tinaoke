@@ -10,7 +10,7 @@ Sources [requirements](../product/requirements.md), [feature scope](../product/f
 flowchart TD
   H[Host browser] --> N[Next.js App Router / server handlers]
   S[Singer browser] --> N
-  T[Authorized TV browser / validated Cast] --> N
+  T[Host-approved TV browser] --> N
   N --> A[Supabase Auth]
   N --> P[PostgreSQL transactional RPC]
   P --> R[Room revision notices / Realtime]
@@ -18,11 +18,11 @@ flowchart TD
   R --> S
   R --> T
   N --> Y[YouTube Data API and compliant metadata cache]
-  T --> I[Official YouTube IFrame Player API / validated receiver]
+  T --> I[Official YouTube IFrame Player API]
   Q[Trusted bounded reconciler] --> P
 ```
 
-Next.js React TypeScript strict, Tailwind CSS/shadcn/ui/Lucide, npm, Supabase Postgres/Auth/Realtime, Zod validation, qrcode.react, official YouTube APIs; Vercel intended hosting, current plan/cron/rights verification G06. Cast only after G02. React local state by default; no TanStack Query, Zustand, Serwist unless separately justified. Testing later: Vitest, React Testing Library as useful, Playwright multi-context and DB integration; no installation in Phase 0.
+Next.js React TypeScript strict, Tailwind CSS/shadcn/ui/Lucide, npm, Supabase Postgres/Auth/Realtime, Zod validation, qrcode.react, official YouTube APIs; Vercel intended hosting, current plan/cron/rights verification G06. React local state by default; no TanStack Query, Zustand, Serwist unless separately justified. Testing later: Vitest, React Testing Library as useful, Playwright multi-context and DB integration; no installation in Phase 0.
 
 ## Boundaries
 - Public/auth shell; singer shell, owner control shell, independent display shell. Route candidates in [routes](../ui/routes.md).
@@ -56,7 +56,7 @@ Create only required directories/code in authorized phase. Avoid speculative abs
 | reserve/priority/reorder/cancel | mutation handler/RPC | exact IDs, duplicate challenge, request_id, expected queue version |
 | search/resolve video | server-only YouTube proxy | explicit query, allowlisted filters or parsed URL, no key client |
 | host commands/singer stop | mutation handler/RPC | current attempt, expected generation, confirmation |
-| display issue/claim/transfer/lease | authenticated handlers | proof of display session; epoch fenced |
+| display request, decision, session and lease | server handlers | Pending browser proof, verified owner approval, one active epoch |
 | display poll/ack/report/tick | authenticated display handler | command/event envelope; no arbitrary queue writes |
 | internal reconciliation | trusted scheduled worker | bounded batch, DB clock, least privilege |
 | history | owner-only snapshot | paginated if necessary, read-only |

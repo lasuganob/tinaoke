@@ -1,6 +1,6 @@
-﻿"use client";
+"use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { submitControl } from "./actions";
@@ -27,12 +27,23 @@ export function PlaybackControls({ room, view, manage }: {
   const unfinished = !!attempt && phase !== "SCORING";
   const available = ready && !command;
 
+  // An abandoned TV cannot notify us at expiry. Refetch rather than deciding locally.
+  const oldest = view.claims[0];
+  useEffect(() => {
+    if (!oldest) return;
+    const timer = window.setTimeout(() => router.refresh(), oldest.expiresIn * 1000);
+    return () => window.clearTimeout(timer);
+  }, [oldest, router]);
+
   async function send(input: Command) {
     setBusy(true);
     setRetry(undefined);
     try {
       const result = await submitControl(input);
-      setMessage("error" in result ? result.error : "Request accepted.");
+      setMessage("error" in result ? result.error
+        : input.action === "DECLINE" ? "TV request declined."
+        : input.claim ? "TV approved. Waiting for the display to connect."
+        : "Request accepted.");
     } catch {
       setMessage("Could not confirm the request. Check your connection.");
       setRetry(input);
@@ -82,11 +93,18 @@ export function PlaybackControls({ room, view, manage }: {
         {unfinished && button("SKIP", "Skip")}
         {phase !== "IDLE" && button("STOP", "Stop playback")}
       </div>
-      {view.claims.map(claim => <div key={claim.id} className="flex flex-wrap items-center gap-2">
-        <p>TV request {claim.id.slice(0, 8)} · {new Date(claim.created).toISOString()}</p>
-        {button("TRANSFER", "Approve transfer", true, claim.id)}
-        {button("DECLINE", "Decline", true, claim.id)}
-      </div>)}
+      {view.claims.length > 0 && <section aria-live="polite" className="space-y-3 border-t border-border pt-4">
+        <h3 className="font-semibold">TV connection requests</h3>
+        <p className="text-sm text-muted-foreground">Device details are estimates. Only approve the TV you just opened.</p>
+        {view.claims.map(claim => <div key={claim.id} className="space-y-2 rounded-lg bg-surface-elevated p-3">
+          <p>{claim.label} · <time dateTime={claim.created} suppressHydrationWarning>{new Date(claim.created).toLocaleTimeString()}</time></p>
+          <div className="flex flex-wrap gap-2">
+            {view.occupied ? button("TRANSFER", "Approve transfer", true, claim.id)
+              : button("APPROVE", "Approve", true, claim.id)}
+            {button("DECLINE", "Decline", true, claim.id)}
+          </div>
+        </div>)}
+      </section>}
     </>}
     {view.canStop && button("STOP_MINE", "Stop my song")}
     <div role="status" className="text-sm">

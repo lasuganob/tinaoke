@@ -16,7 +16,7 @@ registerHooks({
 });
 
 const { connectDisplay } = await import("../src/features/display/executor.ts");
-const token = "a".repeat(64);
+let prepared = false;
 const attempt = crypto.randomUUID();
 const state = {
   room: "Test", ready: false, current: null, next: null, reason: null,
@@ -34,8 +34,8 @@ let callbacks;
 let claimed = false;
 let revoked = false;
 let loads = 0;
-Object.defineProperty(globalThis, "sessionStorage", { value: { setItem() {} } });
-globalThis.location = { hash: "#" + token, protocol: "https:", pathname: "/room/ABC234/display", origin: "https://example.test" };
+Object.defineProperty(globalThis, "sessionStorage", { value: { setItem() {}, getItem() { return null; } } });
+globalThis.location = { hash: "", protocol: "https:", pathname: "/room/ABC234/display", origin: "https://example.test" };
 globalThis.history = { replaceState() { location.hash = ""; } };
 globalThis.document = { ...events, createElement: () => ({}) };
 const sounds = [];
@@ -77,13 +77,19 @@ globalThis.fetch = async (url, init) => {
   const { action } = body;
   calls.push(action);
   if (revoked) return new Response(null, { status: 403 });
-  if (action === "CLAIM") {
-    assert.equal(location.hash, "");
-    assert.equal(body.token, token);
-    claimed = true;
-    return Response.json({ pending: false, displayId: crypto.randomUUID() });
+  assert.ok(!body.token);
+  if (action === "REQUEST") {
+    if (!prepared) {
+      prepared = true;
+      return Response.json({status:"prepared"});
+    }
+    return Response.json({status:"pending",created:new Date().toISOString()});
   }
-  assert.ok(claimed && !body.token);
+  if (action === "STATUS") {
+    claimed = true;
+    return Response.json({status:"approved"});
+  }
+  assert.ok(claimed);
   if (action === "POLL") return Response.json({
     ...state, serverTime: new Date().toISOString(), leaseExpires: new Date(Date.now()+30000).toISOString(),
   });
@@ -117,6 +123,11 @@ function command(type, phase) {
   listeners.get("online")();
 }
 try {
+  await waitFor(() => view?.pending);
+  assert.equal(view.data,undefined);
+  assert.equal(loads,0);
+  assert.deepEqual(calls,["REQUEST","REQUEST"]);
+  listeners.get("online")();
   await waitFor(() => state.ready);
   state.context.attempt = attempt;
   state.video = "01234567890";
@@ -160,5 +171,21 @@ try {
   listeners.get("online")();
   await waitFor(() => view.terminal);
   assert.ok(!view.data);
+  let attempts = 0;
+  globalThis.fetch = async () => {
+    attempts++;
+    return Response.json({reason:"RPC_UNAVAILABLE"},{status:503});
+  };
+  let failed;
+  const unavailable = connectDisplay("ABC234",{replaceChildren(){}},v=>{failed=v;});
+  try {
+    await waitFor(() => failed?.message?.includes("0012"));
+    listeners.get("online")();
+    await waitFor(() => attempts===2);
+    listeners.get("online")();
+    await waitFor(() => failed.terminal);
+    assert.equal(attempts,3);
+    assert.match(failed.message,/schema cache/);
+  } finally { unavailable.stop(); }
   console.log("TV executor simulation passed");
 } finally { executor.stop(); }
