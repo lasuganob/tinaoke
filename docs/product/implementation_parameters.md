@@ -1,6 +1,8 @@
 # Implementation Parameters — Owner Review
 
-Version: 0.3.0 | Status: Proposed deterministic baseline; not approved | Date: 2026-12-30
+Version: 0.3.1 | Status: Approved baseline (2026-12-30) — gates G01–G08 remain pending | Date: 2026-12-30
+
+> **Owner approval recorded (2026-12-30):** P01–P21 (including P12 failure circuit breaker, max 2 manual retries, and `failed` terminal classification affecting BR04), additional schema timings (30s playback command deadline, 2-minute duplicate challenge expiry, 5-minute pending display claim window), `text CHECK` constraint style, and working app name `"Karaoke App"` were explicitly approved by the owner for Phases 1, 3, and 4 (local SQL migrations only; no remote push). Phase 2 physical TV/Cast POC is deferred; gates G01–G08 remain pending evidence.
 
 This supplements [decision_register.md](decision_register.md) without modifying the owner's 80 approved entries. Every TBD below remains open. The proposed settings give the domain, schema and architecture documents an explicit consistent design to review, rather than leaving coding agents to guess. Accept, revise or defer each before implementing dependent production behavior. References to Pxx below mean **proposal**, not approval. Exact routes/tokens remain in prior UI specifications. No target hardware, repository, migrations or credentials have been tested.
 
