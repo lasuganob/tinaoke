@@ -93,7 +93,7 @@ export function RoomInviteCard({ code, joinUrl }: RoomInviteCardProps) {
             </Button>
           </div>
 
-          <p className="truncate rounded-lg border border-border bg-background px-3 py-2 font-mono text-xs text-muted-foreground">
+          <p className="wrap-anywhere rounded-lg border border-border bg-background px-3 py-2 font-mono text-xs text-muted-foreground">
             {joinUrl}
           </p>
         </div>

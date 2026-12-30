@@ -147,3 +147,7 @@ from (values ('public.list_session_history()'), ('public.get_session_history(uui
 ```
 
 For T35, open Dashboard > Closed sessions > View all. Check a closed test room with a completed song and a cancelled reservation. Only songs with stored scores should show them. Open the same detail URL as a different host and as a former singer. Neither should see any session data. Verify an active room is absent and an account without closed rooms sees the empty state.
+
+## Playback device label
+
+After 0013, run migrations/20261230000014_playback_device.sql in the Supabase SQL Editor. This updates playback_control to include the active browser estimate in owner reads only. Refresh room management and verify Playback after approving a TV link.

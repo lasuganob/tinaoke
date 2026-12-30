@@ -1,10 +1,20 @@
 "use client";
 
+import {
+  ArrowRightLeft, Check, Monitor, MonitorOff, Pause, Play, RefreshCw,
+  RotateCcw, SkipForward, Square, X, type LucideIcon,
+} from "lucide-react";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { submitControl } from "./actions";
 import type { Command, PlaybackView } from "./contracts";
+
+const actionIcons = {
+  START: Play, PAUSE: Pause, RESUME: Play, RESTART: RotateCcw,
+  SKIP: SkipForward, STOP: Square, STOP_MINE: Square, RETRY: RefreshCw,
+  CONTINUE: Play, APPROVE: Check, TRANSFER: ArrowRightLeft, DECLINE: X,
+} satisfies Record<Command["action"], LucideIcon>;
 
 const prompts: Partial<Record<Command["action"], string>> = {
   STOP_MINE: "Stop your song and advance to the next singer?",
@@ -54,7 +64,15 @@ export function PlaybackControls({ room, view, manage }: {
   }
 
   function button(action: Command["action"], label: string, enabled = true, claim?: string) {
-    return <Button type="button" className="min-h-11" variant={action === "START" ? "default" : "outline"}
+    const Icon = actionIcons[action];
+    const iconOnly = manage && !claim;
+    return <Button
+      type="button"
+      size={iconOnly ? "icon" : "default"}
+      className={iconOnly ? "size-11" : "min-h-11"}
+      aria-label={iconOnly ? label : undefined}
+      title={iconOnly ? label : undefined}
+      variant={action === "START" ? "default" : "outline"}
       disabled={busy || !enabled}
       onClick={() => {
         const prompt = action === "STOP"
@@ -64,12 +82,23 @@ export function PlaybackControls({ room, view, manage }: {
           : prompts[action];
         if (prompt && !window.confirm(prompt)) return;
         void send({ room, action, context, request: crypto.randomUUID(), claim });
-      }}>{label}</Button>;
+      }}>
+      <Icon aria-hidden="true" className={iconOnly ? "size-5" : "size-4"} />
+      {!iconOnly && label}
+    </Button>;
   }
 
   return <section aria-label="Playback" className="mx-auto w-full max-w-2xl space-y-3 rounded-xl border border-border bg-surface p-4">
     {manage && <>
       <h2 className="font-display text-xl font-semibold">Playback</h2>
+      <div className="flex items-center gap-2 rounded-lg bg-background px-3 py-2 text-sm">
+        {view.occupied
+          ? <Monitor aria-hidden="true" className="size-5 shrink-0 text-primary" />
+          : <MonitorOff aria-hidden="true" className="size-5 shrink-0 text-muted-foreground" />}
+        <span className="wrap-anywhere">
+          {view.occupied ? view.displayLabel || "TV browser" : "No device connected"}
+        </span>
+      </div>
       {view.title && <p className="wrap-anywhere">{view.title}</p>}
       <p className="text-sm text-muted-foreground" role="status">
         {phase} · {ready ? "Display ready" : "Waiting for a ready display"}
@@ -109,7 +138,7 @@ export function PlaybackControls({ room, view, manage }: {
     {view.canStop && button("STOP_MINE", "Stop my song")}
     <div role="status" className="text-sm">
       {busy ? "Sending…" : message}
-      {retry && <Button variant="outline" onClick={() => send(retry)}>Retry request</Button>}
+      {retry && <Button variant="outline" onClick={() => send(retry)}><RefreshCw aria-hidden="true" /> Retry request</Button>}
     </div>
   </section>;
 }

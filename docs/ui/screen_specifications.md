@@ -103,6 +103,8 @@ Check narrow phone and larger viewport, safe areas, keyboard and zoom, screen-re
 
 ### HST-03 — Host control center (R14)
 
+Show the active browser and platform estimate in Playback with icon-only playback controls, accessible names and hover titles. Keep the TV link and approval actions available. Omit the duplicate display status card.
+
 **Proposed mobile layout:** room header with invite, verified display status and Connect action; current performance card; playback controls; pending queue list; room settings, singers and end-session access; Switch to singer view. Desktop may show controls and queue beside each other.
 
 **Data:** code/name, actual display connection/authority, current/committed song and singer, playback state/progress if available, pending count and ordered reservations, sender command status, error/recovery. Host need not have singer identity to administer.

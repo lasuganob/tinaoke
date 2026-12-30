@@ -44,6 +44,7 @@ export async function testPlayback({ c, observer, room, owner, singer, sync, fir
   const pending=await human("READ");
   assert.equal(pending.claims.length,1);
   assert.equal(pending.occupied,false);
+  assert.equal(pending.displayLabel,null);
   const firstClaim=pending.claims[0].id;
   await sync(singer.id);
   assert.deepEqual((await human("READ")).claims,[]);
@@ -148,6 +149,10 @@ export async function testPlayback({ c, observer, room, owner, singer, sync, fir
   await request(declined);
   const occupied=await human("READ");
   assert.equal(occupied.occupied,true);
+  assert.equal(occupied.displayLabel,"Chrome on Android TV");
+  await sync(singer.id);
+  assert.equal((await human("READ")).displayLabel,undefined);
+  await sync(owner.id);
   assert.ok((await control("APPROVE",{claim:occupied.claims[0].id})).error);
   assert.ok((await control("DECLINE",{claim:occupied.claims[0].id})).ok);
   assert.ok((await poll()).ready);
@@ -165,6 +170,7 @@ export async function testPlayback({ c, observer, room, owner, singer, sync, fir
   await event("ERROR",{reason:"NETWORK"});
   assert.equal((await read()).phase,"RECOVERY");
   await c.query("update display_sessions set lease_expires_at=now() where status='active'");
+  assert.equal((await human("READ")).displayLabel,null);
   assert.ok((await poll()).error);
 
   const reconcile = async () => tv.query("select public.reconcile_playback($1)",[room]);

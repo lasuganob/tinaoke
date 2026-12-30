@@ -4,6 +4,18 @@ All notable specification and, once authorized, implementation changes are docum
 
 ## [Unreleased]
 
+### Song search
+
+- Restored karaoke as the default YouTube keyword. Explicit minus-one and instrumental searches keep their wording. A new cache key bypasses results from the old Tinaoke query.
+
+### Playback controls
+
+- Moved the active TV browser label into Playback and made host playback controls icon-only with accessible names. Apply migration 0014 to enable the host-only device hint.
+
+### Fixed
+
+- The mobile management page now wraps long singer invite links within the card so both Invite singers and Room settings fit the screen.
+
 ### Progressive Web App
 
 - Added standalone installation, app icons, host and join shortcuts, and a connection notice for failed page loads. Live room actions and video remain online-only.

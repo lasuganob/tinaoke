@@ -6,10 +6,11 @@ import { getRoomShell } from "@/features/singers/server";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import {
   fetchYouTubeVideosByIds,
-  searchYouTubeTinaoke,
+  searchYouTubeVideos,
   type YouTubeApiResult,
   type YouTubeVideoItem,
 } from "@/lib/youtube/client";
+import { buildSongQuery } from "@/lib/youtube/query";
 import { parseYouTubeVideoId } from "@/lib/youtube/url";
 import { resolveUrlSchema, searchQuerySchema } from "./schemas";
 import type { SearchActionState } from "./types";
@@ -33,7 +34,7 @@ const inFlightSearches = new Map<
 
 function buildCacheKey(normalizedQuery: string): string {
   const hash = createHash("sha256")
-    .update(`v1|Tinaoke|${normalizedQuery.toLowerCase()}`, "utf8")
+    .update(`v2|video|embeddable|12|${normalizedQuery.toLowerCase()}`, "utf8")
     .digest("hex");
   return `yt_search:${hash}`;
 }
@@ -126,7 +127,8 @@ export async function searchSongsAction(
   }
 
   const supabase = await createSupabaseServerClient();
-  const cacheKey = buildCacheKey(parsed.data.query);
+  const effectiveQuery = buildSongQuery(parsed.data.query);
+  const cacheKey = buildCacheKey(effectiveQuery);
 
   // 1) Check compliant 24h search cache first (avoids burning API quota).
   const cacheLookup = await supabase.rpc("get_search_cache", {
@@ -162,7 +164,7 @@ export async function searchSongsAction(
   // 3) Coalesce identical concurrent live searches.
   let promise = inFlightSearches.get(cacheKey);
   if (!promise) {
-    promise = searchYouTubeTinaoke(parsed.data.query).finally(() => {
+    promise = searchYouTubeVideos(effectiveQuery).finally(() => {
       inFlightSearches.delete(cacheKey);
     });
     inFlightSearches.set(cacheKey, promise);
@@ -187,8 +189,7 @@ export async function searchSongsAction(
   await supabase.rpc("save_search_cache_and_catalog", {
     p_cache_key: cacheKey,
     p_normalized_request: {
-      query: parsed.data.query.toLowerCase(),
-      appendTinaoke: true,
+      query: effectiveQuery.toLowerCase(),
       videoEmbeddable: true,
     },
     p_results: apiResult.data,

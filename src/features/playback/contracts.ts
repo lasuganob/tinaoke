@@ -20,6 +20,7 @@ export const playbackView = z.object({
   retries: z.number().int(),
   reason: z.string().nullable(),
   continuation: z.enum(["idle", "advance"]).nullable(),
+  displayLabel: z.string().max(80).nullable().default(null),
   occupied: z.boolean().default(false),
   claims: z.array(z.object({ id: z.uuid(), created: z.string(), label: z.string(), expiresIn: z.number().int().positive() })),
 });

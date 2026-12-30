@@ -118,3 +118,11 @@ Run the standalone suite in supabase/README.md. The queue harness imports playba
 - Open the production build over HTTPS or localhost. Verify the manifest, icons and standalone launch at the home screen. Test installation on target phones.
 - After the worker takes control, disconnect and reload a room URL. Expect a generic connection notice without prior room data. Reconnect and retry the same URL. Verify the server checks membership again.
 - Run node tests/pwa.mjs to check worker request handling. Confirm no API writes, auth callbacks or YouTube requests receive the fallback.
+
+## Mobile room management
+
+At 320, 360, 390 and 412 CSS pixels wide, open an active room with a long invite URL. Verify Invite singers and Room settings stack without horizontal scrolling. Check the full link wraps, both copy buttons remain usable and the countdown slider and switches fit. At 1024px verify the cards sit side by side.
+
+## Playback device label
+
+Approve one display and verify Playback shows its browser hint. Open another request from a different browser. The active label stays unchanged until transfer. Verify the new label after transfer and no label after lease expiry and refresh. Verify host playback buttons show only icons with accessible names and 44px touch targets. Confirm TV approval actions retain visible labels.

@@ -2,7 +2,7 @@ import { LaunchCard } from "@/features/display/launch-card";
 import { PlaybackPanel } from "@/features/playback/panel";
 import { RoomSync } from "@/features/realtime/room-sync";
 import { QueuePanel } from "@/features/queue/queue-panel";
-import { ArrowLeft, MonitorOff, Music2, Smartphone, Users } from "lucide-react";
+import { ArrowLeft, Music2, Smartphone, Users } from "lucide-react";
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import Link from "next/link";
@@ -95,7 +95,7 @@ async function ManageRoomContent({ params }: ManageRoomPageProps) {
         </div>
       </div>
 
-      {!isClosed && <div className="grid items-start gap-6 lg:grid-cols-2">
+      {!isClosed && <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
         <LaunchCard url={origin + "/room/" + room.code + "/display"} />
         <PlaybackPanel room={room.id} manage />
       </div>}
@@ -110,7 +110,7 @@ async function ManageRoomContent({ params }: ManageRoomPageProps) {
         </div>
       ) : null}
 
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         {!isClosed ? (
           <RoomInviteCard code={room.code} joinUrl={joinUrl} />
         ) : null}
@@ -125,7 +125,7 @@ async function ManageRoomContent({ params }: ManageRoomPageProps) {
         />
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div className="rounded-xl border border-border bg-surface p-4">
           <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground uppercase">
             <Users aria-hidden="true" className="size-4" />
@@ -143,16 +143,6 @@ async function ManageRoomContent({ params }: ManageRoomPageProps) {
           </div>
           <p className="mt-2 font-display text-2xl font-semibold text-foreground">
             {room.pending_count}
-          </p>
-        </div>
-
-        <div className="rounded-xl border border-border bg-surface p-4">
-          <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground uppercase">
-            <MonitorOff aria-hidden="true" className="size-4" />
-            Display
-          </div>
-          <p className="mt-2 font-display text-lg font-medium text-foreground">
-            {room.has_active_display ? "Authorized" : "Not connected"}
           </p>
         </div>
       </div>

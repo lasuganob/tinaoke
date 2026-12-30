@@ -177,11 +177,11 @@ export async function fetchYouTubeVideosByIds(
 
 /**
  * Official YouTube Data API v3 explicit search (MEDIA-002).
- * Transparently appends "Tinaoke" when missing and filters type=video,
+ * Uses the prepared search query with type=video,
  * videoEmbeddable=true (embeddability filter does not guarantee playback).
  */
-export async function searchYouTubeTinaoke(
-  rawQuery: string,
+export async function searchYouTubeVideos(
+  effectiveQuery: string,
 ): Promise<YouTubeApiResult<YouTubeVideoItem[]>> {
   const env = getYouTubeApiKey();
   if (!env.configured) {
@@ -191,11 +191,6 @@ export async function searchYouTubeTinaoke(
       message: "YouTube search is not configured on the server.",
     };
   }
-
-  const lower = rawQuery.toLowerCase();
-  const effectiveQuery = lower.includes("Tinaoke")
-    ? rawQuery
-    : `${rawQuery} Tinaoke`;
 
   const url = new URL(`${YOUTUBE_API_BASE}/search`);
   url.searchParams.set("part", "snippet");

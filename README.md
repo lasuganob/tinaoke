@@ -53,6 +53,8 @@ Once the display is connected and a song is queued, choose **Start**. The TV ann
 
 ### 4. Manage the session
 
+**Playback** shows the connected browser and platform when available. This estimate can be shared by multiple devices. Use the request time to help identify the screen before approving a transfer.
+
 You can reorder or remove pending songs. Once a countdown begins, that turn is locked in. Changes to countdown, scoring, or celebration sound apply to future turns.
 
 | Host action | Result |
