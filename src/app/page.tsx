@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { APP_NAME } from "@/config/theme";
 import { getCurrentHostUser } from "@/features/auth/server";
+import { TvDisplayDialog } from "@/features/display/tv-display-dialog";
 
 async function HostActionLink() {
   const host = await getCurrentHostUser();
@@ -35,11 +36,10 @@ export default function HomePage() {
           {APP_NAME}
         </h1>
         <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-muted-foreground sm:text-base">
-          Private-gathering Tinaoke powered by official YouTube playback. Host
-          a session or join a room with your code — no guest account required.
+          Private-gathering Tinaoke powered by official YouTube playback. Host a session, join as a singer, or connect your TV with a room code.
         </p>
 
-        <div className="mt-7 flex flex-col items-center justify-center gap-3 sm:flex-row">
+        <div className="mt-7 flex flex-col items-center justify-center gap-3 sm:flex-row sm:flex-wrap">
           <Suspense
             fallback={
               <Link
@@ -59,6 +59,7 @@ export default function HomePage() {
           >
             Join a room
           </Link>
+          <TvDisplayDialog />
         </div>
       </section>
     </main>

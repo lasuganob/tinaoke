@@ -141,3 +141,8 @@ Approve one display and verify Playback shows its browser hint. Open another req
 ## Singing host stop controls
 
 When the host is singing, verify Manage shows exactly one Stop playback button and the singer view shows only Stop my song. Cancel each confirmation and verify playback continues.
+
+## TV Display from the homepage (UX30)
+
+- Verify initial room code focus, Cancel and Escape returning to the trigger, and rejection of blank or malformed codes without navigation.
+- Submit ' ab23cd ' with Enter and with Connect to room. Both open /room/AB23CD/display. Verify a fresh browser waits for host approval, just as with the direct link.

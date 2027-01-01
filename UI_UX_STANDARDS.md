@@ -111,7 +111,7 @@ States: initial loading → loaded/empty/error; action pending → acknowledged 
 
 ## 7. Public pages and host dashboard
 
-Landing: clearly offer Host a session and Join room; no public song/room feed. Host auth uses email/password; verification and account recovery TBD-013. Validation should not expose sensitive account details.
+Landing: clearly offer Host a session, Join a room and TV Display (room code dialog with initial input focus and Enter to submit); no public song/room feed. Host auth uses email/password; verification and account recovery TBD-013. Validation should not expose sensitive account details.
 
 Dashboard: emphasize active room resume/close when one exists; disable or explain second-room creation according to UX31. When none exists, show create room and previous sessions. Avoid extraneous analytics or competitive rankings.
 

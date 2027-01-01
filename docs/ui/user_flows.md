@@ -120,7 +120,7 @@ The host may create and share before a TV is available. The display and reservat
 **Preconditions:** active room and reachable HTTPS origin. Hardware checks remain under G01/G03/G04.
 
 1. Host opens HST-04 and copies the short URL ending in `/room/[code]/display`.
-2. Open the URL on the TV. A new browser requests access and shows “Waiting for host approval”.
+2. On the TV, choose **TV Display** on the homepage, enter the room code and confirm, or open the direct URL. A new browser requests access and shows “Waiting for host approval”.
 3. The host reviews the request time and available browser/device hints, then chooses Approve or Decline. No pairing code is needed.
 4. Always require approval for a new display. If a display is already active, apply the transfer warning and confirmation in F12 before revoking it.
 5. Approval automatically connects only the requesting browser. Show TV-01 after readiness. The host must still press Start after idle.

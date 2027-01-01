@@ -39,7 +39,7 @@ Keep room management open on your host device. The room has two different ways t
 | Singers | The room QR code or **Join a room** with the room code | Each singer chooses a name and color. |
 | TV or shared computer | **Copy TV link**, then open it in the display's browser | The display waits for the host to approve it. |
 
-1. Open the TV link, such as `https://tinaoke.vercel.app/room/WWRUSD/display`, using your own room code. To use another tab on the host computer, choose **Open here**.
+1. On the TV, open [Tinaoke](https://tinaoke.vercel.app/), select **TV Display**, enter the room code and press **Connect to room** or Enter. You can also open the TV link, such as `https://tinaoke.vercel.app/room/WWRUSD/display`, using your own room code. To use another tab on the host computer, choose **Open here**.
 2. When the screen says **Waiting for host approval**, return to **TV connection requests** on the host device. Check the request label and time, then select **Approve**. Decline unfamiliar requests.
 3. While the TV is idle, select **Toggle full screen** to hide browser controls where supported. Leave the display tab open. If the browser blocks autoplay, select **Play on TV** on the shared screen.
 

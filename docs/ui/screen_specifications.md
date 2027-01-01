@@ -12,7 +12,7 @@ Sources: [requirements](../product/requirements.md), [feature scope](../product/
 
 | ID | Screen/view | Context | Main purpose |
 |---|---|---|---|
-| PUB-01 | Landing | Public | Host or join |
+| PUB-01 | Landing | Public | Host, join or TV Display |
 | PUB-02 | Host sign in | Public | Email/password login |
 | PUB-03 | Host registration | Public | Register host, pending auth details |
 | PUB-04 | Host recovery | Public | Request/reset access, pending auth details |
@@ -56,7 +56,7 @@ Check narrow phone and larger viewport, safe areas, keyboard and zoom, screen-re
 ### PUB-01 — Landing (R01)
 
 **Purpose:** get to hosting or joining, not a marketing dashboard.  
-**Proposed hierarchy:** brand/work name, brief explanation, Host a session (primary), Join a room (secondary), Sign in if needed.  
+**Proposed hierarchy:** brand/work name, brief explanation, Host a session (primary), Join a room and TV Display (secondary). TV Display opens a room code dialog with Connect to room and Cancel. Invalid formats show an inline error.
 **Actions:** Host → login or dashboard based on actual auth; Join → PUB-05.  
 **States:** session status loading; unauthenticated; authenticated; connection error.  
 **Acceptance:** no public room listing/song browsing, no guest registration requirement. Host and join navigation work with browser back.

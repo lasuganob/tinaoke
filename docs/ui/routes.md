@@ -26,7 +26,7 @@ Authentication and authorization MUST be independently validated server-side. Cl
 
 | Route ID | Path | Shell | Access | Screen ID | Entry / purpose |
 |---|---|---|---|---|---|
-| R01 | / | Public | Public | PUB-01 | Landing, host or join entry |
+| R01 | / | Public | Public | PUB-01 | Landing, host, join or TV Display entry |
 | R02 | /login | Public | Public | PUB-02 | Host email/password sign in |
 | R03 | /register | Public | Public | PUB-03 | Create host account (registration policy TBD-013) |
 | R04 | /forgot-password | Public | Public | PUB-04 | Recovery request (TBD-013) |
@@ -48,7 +48,7 @@ Proposed ancillary views (not independent routes initially): HST-02 Create room,
 
 ### Public
 
-- Landing primary actions: Host a session (authenticated host → dashboard; otherwise sign in) and Join a room → join.
+- Landing primary actions: Host a session (authenticated host → dashboard; otherwise sign in), Join a room → join and TV Display → room code dialog → `/room/[code]/display`.
 - QR proposed form: /join?code=ROOMCODE. QR points to public join entry only, never to a privileged display URL or credential. Query parameter naming and code format remain proposed (TBD-006/020).
 - Sign-in success returns host to dashboard or a previously authorized intended host destination. Never accept unsafe arbitrary redirect URLs.
 - Registration/verification/recovery follow authentication design once approved. Do not implement unapproved identity recovery mechanics.

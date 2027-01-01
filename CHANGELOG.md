@@ -4,6 +4,10 @@ All notable specification and, once authorized, implementation changes are docum
 
 ## [Unreleased]
 
+### Added
+
+- TV Display on the homepage lets viewers enter a room code to request host approval without typing the full TV link.
+
 ### Fixed
 
 - A singing host now sees one Stop playback button in Manage. Stop my song remains available in the singer view.

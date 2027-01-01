@@ -67,7 +67,7 @@ Related files: [requirements](requirements.md), [feature scope](feature_scope.md
 | UX27 | Notifications | In-app notification and highlighted next turn. |
 | UX28 | Leaderboard | None; individual scores only. |
 | UX29 | Room creation | Room name with default settings. |
-| UX30 | TV connection | `/room/[code]/display` requests access. Host approves or declines every new TV, including the first. No pairing code. Approved TV connects automatically. |
+| UX30 | TV connection | Owner update (2027-01-01) — Homepage **TV Display** accepts a room code and opens the existing display URL. Direct links remain supported. `/room/[code]/display` requests access. Host approves or declines every new TV, including the first. No pairing code. Approved TV connects automatically. |
 | UX31 | Active rooms | One active room per host. |
 | UX32 | Expiration | Close manually only. |
 | UX33 | Host authentication | Email and password. |
