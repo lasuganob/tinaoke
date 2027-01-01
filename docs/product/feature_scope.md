@@ -94,7 +94,7 @@ Before dependent work, reconcile old IMPLEMENTATION_GUIDELINES.md with decisions
 
 - Product-level scenarios AC-01–16 in requirements.md.
 - G01, G03–G08 in decision_register.md, with actual evidence for device and provider integration.
-- Domain acceptance: room and identity invariants; correct cancellation/priority/duplicate behavior; no double advancement; no stale display authority; explicit start after idle; host absent failure exception bounded by resolved timeout; recovery preserves queue.
+- Domain acceptance: room and identity invariants; correct cancellation/priority/duplicate behavior; no double advancement; no stale display authority; explicit initial Start and restart after host Stop, automatic resume after queue refill; host absent failure exception bounded by resolved timeout; recovery preserves queue.
 - Security acceptance: RLS/RPC integration tests and cross-room/role denial, secret separation, revoked credential denial, direct URL cannot authorize by room code alone.
 - UI acceptance: mobile navigation and TV readability, keyboard/D-pad where supported, loading/error/empty/reconnect states, no obscured player, accessible confirmations.
 - Scoring acceptance: matches approved probability band configuration; deterministic tests of branch boundaries plus distribution sampling tolerance defined later; scores honestly labeled.

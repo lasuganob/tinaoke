@@ -163,7 +163,7 @@ Host control center should present room name/code, invite QR, connection/display
 
 | Control | UX semantics |
 |---|---|
-| Start | Enabled only in appropriate idle/ready state; explicit after empty queue or Stop. |
+| Start | Enabled only in appropriate idle/ready state; explicit initially or after host Stop. |
 | Pause / Resume | Reflect actual acknowledged player state. |
 | Restart | Restart current song; allowed state details TBD-017. |
 | Skip | Confirm current song, then advance. |
@@ -195,7 +195,7 @@ Show a clear message for declined, expired, offline or unsupported displays. Let
 | Error | Song failure reason when safe; host retry or confirm skip; absent-host auto-skip exception shows timer only when authoritative duration/state established. |
 | Recovery | Display interruption; preserve queue and require restart/skip decision. |
 | Autoplay blocked | Provide a local Play on TV button in a separate row below the player; do not misclassify as completed performance. |
-| Idle | Empty or stopped sequence; show join/reserve guidance and wait for explicit Start. |
+| Idle | Empty or stopped sequence; show join/reserve guidance. A drained queue resumes on refill with a ready TV. |
 | Closed | Session-ended screen; no active player or new join/reservation. |
 
 Use distance-readable information and avoid excessive motion or overlays. Presentation timing comes from authoritative playback state; reconnect must not reset timers or generate duplicate scores. Exact state model and timer authority remain domain TBDs. Ads accepted; do not obstruct official player elements, even when browser external blocking is available.
@@ -214,7 +214,7 @@ My Songs and host history may display the individual's stored results; no highes
 - Host disconnect while healthy display connected: continue automatic playback; on returning, restore control center.
 - Failure with host present: show Retry and confirmed Skip. Failure while host absent: auto-skip timeout exception BR04; do not invent exact duration or presence status. Timer/reconnect/systemic outage safeguards TBD-001/002/012.
 - Display loss/confirmed transfer interruption: show recovery with Restart and Skip; not ordinary absent-host video failure. Queue preserved.
-- Empty queue: wait for explicit Start even when new reservations arrive.
+- After the queue runs out, automatically count down the next reservation once the approved TV is ready.
 - Search quota/failed search: clear error and URL fallback; validation errors inline.
 - Explicit leave/removal cancels pending reservations; if performing, stop and advance. Do not treat browser/phone closing as explicit leave.
 - Closed room: render read-only ended state, never allow reopen or show misleading active controls. Former singer history access TBD-019.

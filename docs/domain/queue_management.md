@@ -39,7 +39,7 @@ Owner only. Exact permutation of every current pending ID, no duplicates/missing
 Own pending or owner any. Mark cancelled, reason, set position null; renumber. If already terminal via a different request, INVALID_STATE; do not delete. Confirmation/undo UI unspecified, no restore endpoint.
 
 ### commit_next()
-Internal only, called from playback transition. If no pending, IDLE and sequence_running false. Otherwise take position 1, mark committed, clear position/priority badge, renumber pending, create attempt with next attempt number and captured settings; phase COUNTDOWN. No other operation can commit concurrently.
+Internal only, called from playback transition. If advancement finds no pending song, enter IDLE with sequence_running false and resume_on_reservation true. A later playback check commits the pending head once the display is ready. Otherwise take position 1, mark committed, clear position/priority badge, renumber pending, create attempt with next attempt number and captured settings; phase COUNTDOWN. No other operation can commit concurrently.
 
 ### return_current_to_front()
 Host Stop session, only unfinished current, atomic logical transition: close attempt as returned; current reservation pending position 1, pending shift +1; clear current pointer; sequence_running false; physical player clear gate before new Start. A subsequent legitimate priority can move another song before it; requeue does not create permanent first-song reservation lock.

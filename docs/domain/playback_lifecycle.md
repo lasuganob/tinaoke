@@ -20,7 +20,7 @@ One room playback row: phase, sequence_running, current_reservation_id (nullable
 
 | Phase | Current reservation | Semantics |
 |---|---|---|
-| IDLE | none | sequence_running=false; explicit Start needed even if queued |
+| IDLE | none | sequence_running=false. Require Start unless waiting for a drained queue to refill |
 | COUNTDOWN | committed | locked performance; deadline from captured duration |
 | LOADING | committed or playing (retry/restart) | transport load requested, await actual start |
 | PLAYING | playing | confirmed player started |
@@ -39,6 +39,7 @@ One room playback row: phase, sequence_running, current_reservation_id (nullable
 
 | From | Trigger and guard | Atomic state / follow-up |
 |---|---|---|
+| IDLE | POLL or TICK, resume_on_reservation, pending head and ready display | Commit head once under the room lock, reset flag and start COUNTDOWN |
 | IDLE | Owner Start, pending exists, valid display ready | sequence_running=true; commit_next → COUNTDOWN; otherwise reject DISPLAY_REQUIRED or INVALID_STATE |
 | COUNTDOWN | Authorized due tick at server deadline | LOADING; issue new generation LOAD with exact video ID/attempt |
 | LOADING/BLOCKED/BUFFERING | Matching authorized PLAYING | mark attempt started if first; reservation playing; PLAYING, clear deadline/transport pending |
@@ -106,7 +107,7 @@ Command envelope: room, display ID/epoch, generation, attempt ID when applicable
 - Singer Stop while playing → stopped + clear → next countdown or idle.
 - Host Stop → same reservation first pending + clear → IDLE; later Start picks current first pending.
 - Recover after old device ended but event absent → do not infer completion; owner restart/skip; stale event ignored.
-- Queue empty after score → IDLE. New reserve stays pending until Start.
+- Queue empty after score → IDLE. Set `resume_on_reservation` when advancement finds no pending head, including after a skip or singer stop. Host Stop bypasses advancement and leaves the flag false.
 - ERROR while host present → retry/confirmed skip. Host absent and timeout valid -> failure terminal, advance after clear, unless approved systemic guard.
 
 See [scoring](scoring_rules.md), [display ownership](../architecture/display_ownership.md), [realtime](../architecture/realtime_sync.md), [tests](../testing/acceptance_tests.md). All proposed state/action semantics require owner review; integration gates untested.

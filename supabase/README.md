@@ -151,3 +151,7 @@ For T35, open Dashboard > Closed sessions > View all. Check a closed test room w
 ## Playback device label
 
 After 0013, run migrations/20261230000014_playback_device.sql in the Supabase SQL Editor. This updates playback_control to include the active browser estimate in owner reads only. Refresh room management and verify Playback after approving a TV link.
+
+## Automatic countdown after an empty queue
+
+Apply `migrations/20261230000015_resume_on_reservation.sql` after 0014. Existing idle rooms require one manual Start because their previous stop reason is unknown. No client update, keys or new scheduled jobs are needed. Verify T31 with a ready display.

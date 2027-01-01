@@ -38,7 +38,7 @@ Trace [requirements AC-01–16](../product/requirements.md), [decision gates G01
 | T28 | transfer while playing | confirmation required, new epoch, queue recovery, restart/skip; old events rejected |
 | T29 | lease expires, stale renew/ENDED | deny stale, RECOVERY, no inferred completion |
 | T30 | closing while current/scoring/pending | pending cancelled retained, unfinished outcome P09, score preserved, no live mutation |
-| T31 | queue empties, later reserve | IDLE, explicit Start only |
+| T31 | queue empties, later reserve | Wait for a ready approved display, then start one countdown even if POLL and TICK race. Repeat with scoring on and off. Initial queue and reservations after host Stop wait for Start |
 | T32 | score toggle/countdown change mid-commit P10 | prior captured settings; next commitment new values |
 | T33 | score band bounds, weights, duplicate score attempt | deterministic injected draw mapping, single unique record; no leaderboard |
 | T34 | provider metadata expiry P05 | data purged/refreshed, no stale read, independent history retained |

@@ -26,7 +26,7 @@ async function test() {
 
   await c.query("create schema auth; create function auth.uid() returns uuid language sql as $$ select current_setting('test.actor')::uuid $$;");
   await c.query("create publication supabase_realtime");
-  for (const n of [1, 2, 3, 7, 8, 9, 10, 11, 12, 13, 14]) {
+  for (const n of [1, 2, 3, 7, 8, 9, 10, 11, 12, 13, 14, 15]) {
     const file = readdirSync(path).find(name => name.startsWith("202612300000" + String(n).padStart(2,"0") + "_"));
     // Standalone PostgreSQL has no Supabase Auth schema.
     await c.query(readFileSync(path + file, "utf8").replace("references auth.users(id) on delete set null", ""));
@@ -129,7 +129,7 @@ async function test() {
   const { testDistribution } = await import("./scoring.mjs");
   await testDistribution(c);
   const { testPlayback } = await import("./playback.mjs");
-  await testPlayback({ c, observer, room, owner, singer, sync, firstTab, connect, db });
+  await testPlayback({ c, observer, room, owner, singer, sync, firstTab, connect, db, reserve: a });
   await c.query("update room_members set status='removed',left_at=now() where identity_id=$1",[singer.id]);
   assert.equal((await sync(singer.id)).ok,false);
   assert.equal(await visible(),0);

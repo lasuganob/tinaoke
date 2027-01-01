@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { randomBytes, randomUUID } from "node:crypto";
 
-export async function testPlayback({ c, observer, room, owner, singer, sync, firstTab, connect, db }) {
+export async function testPlayback({ c, observer, room, owner, singer, sync, firstTab, connect, db, reserve }) {
   await c.query("update reservations set status='cancelled',terminal_at=now() where status='committed'");
   await c.query("insert into playback_state(room_id) values($1)",[room]);
   const tv = await connect(db);
@@ -84,6 +84,7 @@ export async function testPlayback({ c, observer, room, owner, singer, sync, fir
   assert.equal(idle.current,null);
   assert.ok((await display("CLAIM",{},token)).error);
   assert.ok((await event("READY")).ok);
+  assert.equal((await poll()).context.phase,"IDLE");
   assert.ok((await control("START")).ok);
   assert.equal((await poll()).context.phase,"COUNTDOWN");
   assert.ok((await poll()).current.name);
@@ -248,6 +249,32 @@ export async function testPlayback({ c, observer, room, owner, singer, sync, fir
   assert.equal((await read()).phase,"IDLE");
   assert.equal((await c.query("select * from scores")).rowCount,before);
   assert.ok((await control("START")).error);
+  // D13: a drained sequence waits for both a reservation and a ready TV.
+  const empty = (await poll()).context;
+  assert.deepEqual((await poll()).context,empty);
+  await c.query("update display_sessions set ready=false where status='active'");
+  const next = await reserve("normal",{video:29});
+  assert.ok(next.id);
+  assert.equal((await poll()).context.phase,"IDLE");
+  assert.ok((await event("READY")).ok);
+  await c.query("select set_config('test.actor',$1,false)",[randomUUID()]);
+  await Promise.all([poll(),c.query("select public.reconcile_playback($1)",[room])]);
+  const resumed = (await poll()).context;
+  assert.equal(resumed.phase,"COUNTDOWN");
+  assert.deepEqual((await poll()).context,resumed);
+  assert.equal((await c.query("select id from performance_attempts where reservation_id=$1",[next.id])).rowCount,1);
+  // A scored performance must finish its reveal before waiting for a refill.
+  await due();
+  assert.ok((await event("PLAYING")).ok);
+  assert.ok((await event("ENDED")).ok);
+  assert.equal((await poll()).context.phase,"SCORING");
+  assert.equal((await due()).context.phase,"IDLE");
+  assert.ok((await reserve("normal",{video:28})).id);
+  assert.equal((await poll()).context.phase,"COUNTDOWN");
+  assert.ok((await control("STOP")).ok);
+  assert.ok((await event("CLEARED")).ok);
+  assert.ok((await reserve("normal",{video:30})).id);
+  assert.equal((await poll()).context.phase,"IDLE");
   for(let n=0;n<10;n++){
     if ((await request(proof())).status==="limited") break;
   }

@@ -4,6 +4,10 @@ All notable specification and, once authorized, implementation changes are docum
 
 ## [Unreleased]
 
+### Changed
+
+- D13 (migration 0015) automatically starts the next countdown when a previously running queue refills and the TV is ready. Initial playback and host Stop still require Start.
+
 ### Added
 
 - TV Display on the homepage lets viewers enter a room code to request host approval without typing the full TV link.

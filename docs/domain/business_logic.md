@@ -14,7 +14,7 @@ Sources: [requirements](../product/requirements.md), [decision register](../prod
 | Room | Temporary gathering, active until manual close; records retained, closed never reopened. |
 | Reservation | A single singer request for a specific official YouTube video; intentional duplicate is a separate reservation. |
 | Attempt | One execution of a committed reservation, incremented on restart/retry/recovery, used to fence callbacks. |
-| Sequence | Automatic playback cycle started explicitly by host and continued after accepted endings/skips/stops until idle/explicit session Stop/closure. |
+| Sequence | Automatic playback cycle started explicitly by host and continued after accepted endings/skips/stops until explicit session Stop or closure, waiting for new reservations and a ready display when empty. |
 
 INV-01: At most one active room per owner.
 INV-02: At most one active membership per subject and one unique normalized name per room (P07/11/14).
@@ -81,6 +81,6 @@ Exact HTTP statuses and response envelopes in [schema](../database/schema.md) an
 
 ## 6. Prohibited behavior
 
-No auto-expiry, reopen, second active room, reservation count cap, priority cap, public room listing, unapproved entry restrictions, guest sign-up required, title-based duplicate rejection, singer editing locked name, unofficial media, ad bypass, preview playback, microphone capture/scoring analysis, fabricated scores, leaderboard or auto-play after idle. No host-only confirmation bypass for detected video failure unless host absent and timeout policy satisfied.
+No auto-expiry, reopen, second active room, reservation count cap, priority cap, public room listing, unapproved entry restrictions, guest sign-up required, title-based duplicate rejection, singer editing locked name, unofficial media, ad bypass, preview playback, microphone capture/scoring analysis, fabricated scores, leaderboard or automatic start after host Stop. No host-only confirmation bypass for detected video failure unless host absent and timeout policy satisfied.
 
 Any implementation ambiguity affecting a rule must refer to Pxx/TBD in the decision register. Do not silently finalize proposals, invent schema columns or adjust approved business behavior.

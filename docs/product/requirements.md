@@ -81,7 +81,7 @@ Illustration: pending [A, B, C], current committed X; D priority-reserves then B
 
 | ID | Requirement | Source |
 |---|---|---|
-| PLAY-001 | Host controls Start, Pause, Resume, Restart, Skip and Stop. Start is explicit after idle. | D13, UX41 |
+| PLAY-001 | Host controls Start, Pause, Resume, Restart, Skip and Stop. Start is explicit initially and after host Stop. | D13, UX41 |
 | PLAY-002 | Before each new song, announce singer with host-configurable countdown 3–10 seconds, default 5. | UX07, UX26, UX36 |
 | PLAY-003 | Natural, confirmed end automatically advances to next pending song (after score reveal when enabled), or idle if none. | D13, UX09 |
 | PLAY-004 | Host skip requires confirmation, then advances. | UX43 |
@@ -92,7 +92,7 @@ Illustration: pending [A, B, C], current committed X; D priority-reserves then B
 | PLAY-009 | On song failure, display error and allow host retry or confirmed skip. | D14, BR10 |
 | PLAY-010 | Exception: if host absent during song failure, automatically skip after timeout; exact duration/presence/timer semantics TBD-001–002. No unconditional auto-skip while host present. | BR04 |
 | PLAY-011 | Treat display loss as recovery, not confirmed completion; distinguish autoplay blockage, buffering and network/systemic failure from song failure. Safeguard details TBD-012, TBD-018. | D15, UX13; proposed safety contract |
-| PLAY-012 | New reservations while idle do not start automatically; explicit host start required. | D13 |
+| PLAY-012 | After the running queue empties, automatically start the next countdown when a reservation and a ready authorized display are both available. | D13 |
 
 Conceptual lifecycle (proposed, not final enum): idle → countdown → loading → playing → scoring (if enabled) → advance → countdown or idle. Pause, error and recovery are separate branches. Pending, committed, playing, completed, stopped, skipped, failed and cancelled are candidate reservation states; Stop session may return unfinished current reservation to pending. Exact event/state matrix belongs in future playback_lifecycle.md.
 
@@ -188,7 +188,7 @@ Established stack: Next.js App Router / React / strict TypeScript, Tailwind CSS,
 | AC-09 | Display interruption/confirmed transfer restores queue; host picks restart or skip; stale events rejected. |
 | AC-10 | Duplicate ENDED/skip race produces at most one terminal result and one next performance. |
 | AC-11 | Scoring enabled: approved distribution and 5-second reveal; individual scores retained, no leaderboard. Scoring disabled: no reveal; detailed eligibility TBD. |
-| AC-12 | Empty queue stays idle after fresh reservation until Start. |
+| AC-12 | Refilling a drained queue starts one countdown with a ready TV. A new room or host Stop still requires Start. |
 | AC-13 | Closing cancels and records pending reservations; closed room cannot reopen or accept mutations; history is read-only. |
 | AC-14 | Cross-room access, forged singer identity, unauthorized host actions and display claims denied. |
 | AC-15 | Search only submits explicitly; quota failure exposes URL fallback; video errors visibly distinguish blocked/recovery states. |

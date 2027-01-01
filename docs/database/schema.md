@@ -117,6 +117,7 @@ reservation_id uuid PK FK reservations; room_id uuid NN; attempt_id uuid NN UNIQ
 | room_id | uuid PK | FK rooms |
 | phase | text NN IDLE | phase enum §domain |
 | sequence_running | bool NN false | false IDLE/CLOSED |
+| resume_on_reservation | bool NN false | Migration 0015. Only used in active IDLE rooms after advancement exhausted the queue. Reset on next advancement. |
 | current_reservation_id,current_attempt_id | uuid? | both null or paired; composite FK(room_id,current_reservation_id,current_attempt_id) attempts |
 | active_display_id | uuid? | composite FK same room displays |
 | display_epoch,generation,command_seq | bigint NN 0 | >=0; monotonic |

@@ -60,7 +60,7 @@ The video keeps its original proportions. Black bars can remain when the video a
 
 Show the QR code or share the room code. To sing as the host, pick your own singer name and color in room management and select **Lock singer identity**. You can then [reserve songs like any other singer](#singer-walkthrough) while keeping host controls.
 
-Once the display is connected and a song is queued, choose **Start**. The TV announces the singer and counts down. When a song finishes, playback advances automatically if another song is waiting. If the queue empties, reserve another song and select **Start** again.
+Once the display is connected and a song is queued, choose **Start**. The TV announces the singer and counts down. When a song finishes, playback advances automatically if another song is waiting. If the queue runs out, the next reservation starts the countdown automatically once the approved TV is ready. After **Stop playback**, the host must select **Start** again.
 
 ### 4. Manage the session
 

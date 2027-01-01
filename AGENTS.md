@@ -18,7 +18,7 @@ Only Next.js App Router, React, strict TS, Tailwind, shadcn/ui, Lucide, ESLint, 
 - Verify identity/room/action server-side; no secret exposure, no service role client, no protected table direct write. RLS and restricted RPCs. No hardcoded credentials, public display authority by room code or client-side host role claims.
 - Preserve UX decisions: dark-only violet/pink direction, four singer destinations, name/color, no previews, loading/error/connection states, confirmations, TV presentation independent and official player unobstructed, scores entertainment only.
 - Official YouTube only. Accept ads. Never modify ad behavior, extract raw streams or download video. The short TV URL requests access only. Require verified host approval for every new display, including the first.
-- Never add reservation cap, priority cap, room expiry, history auto-delete, alternate roles, microphone scoring, leaderboard, or auto-start after idle. Host-present failure requires retry/confirmed skip; absent-host exception only after resolved timeout.
+- Never add reservation cap, priority cap, room expiry, history auto-delete, alternate roles, microphone scoring, or leaderboard. Follow D13 for empty queues. Require Start initially and after host Stop. Host-present failure requires retry/confirmed skip; absent-host exception only after resolved timeout.
 - Never claim test results, device compatibility, deployment, or implementation performed without actual evidence.
 
 ## End each task

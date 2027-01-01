@@ -28,7 +28,7 @@ Short URL with host approval, independent landscape display shell and official Y
 ## Test protocol
 - Enter the short URL on the actual TV. Verify pending, approval, decline, expiry, retry and reconnect. Test the same link in another browser and confirm that only the approved session can execute.
 - Render responsive TV waiting QR, 3–10-second countdown, current and next turns during countdown and scoring, unobstructed full-viewport player, paused/blocked/error/recovery/idle/closed, score label and 5s reveal. Check remote navigation, visible focus, viewport overscan, small/large resolutions.
-- Validate player events/config, iframe policy, local activation, natural end → scoring → next, no automatic play after idle, ads accepted. Test non-embeddable/blocked, buffer and network interruption separately.
+- Validate player events/config, iframe policy, local activation, natural end → scoring → next, automatic countdown on refill after queue exhaustion, manual Start initially and after host Stop, ads accepted. Test non-embeddable/blocked, buffer and network interruption separately.
 - Verify TV performance on actual hardware: startup, memory/CPU if measurable, video smoothness/audio sync, N consecutive songs (record N), no heavy animations/asset overhead, reload and stale callback fencing. Keep no numerical performance SLA invented.
 - Verify heartbeat/watchdog when backgrounded, TV standby, network off, reconnect, transfer, host disconnect, closing room while offline. No promise instant physical stop if unreachable; actual behavior recorded.
 - Fullscreen and screen wake lock only progressive enhancement where supported; handle API denial/release and browser restrictions. No unsupported browser mandatory polyfill without approval.

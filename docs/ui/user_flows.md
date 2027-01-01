@@ -33,8 +33,8 @@ flowchart TD
   N -->|No| P{Pending songs?}
   O --> P
   P -->|Yes| L
-  P -->|No| Q[Idle: require explicit Start]
-  Q --> K
+  P -->|No| Q[Wait for reservation and ready TV]
+  Q --> L
   C --> R[Host confirms permanent closure]
   R --> S[Read-only session history]
 ```
@@ -123,7 +123,7 @@ The host may create and share before a TV is available. The display and reservat
 2. On the TV, choose **TV Display** on the homepage, enter the room code and confirm, or open the direct URL. A new browser requests access and shows “Waiting for host approval”.
 3. The host reviews the request time and available browser/device hints, then chooses Approve or Decline. No pairing code is needed.
 4. Always require approval for a new display. If a display is already active, apply the transfer warning and confirmation in F12 before revoking it.
-5. Approval automatically connects only the requesting browser. Show TV-01 after readiness. The host must still press Start after idle.
+5. Approval automatically connects only the requesting browser. Show TV-01 after readiness. The host must press Start initially and after host Stop.
 6. Decline or expiry leaves any current display unchanged. Offer a fresh request. A host reconnect refetches pending requests.
 7. If local activation needed for player, display offers activation per F17.
 
@@ -185,7 +185,7 @@ flowchart TD
 7. If scoring enabled and eligible, generate stored entertainment score and reveal TV-07 for 5 seconds, optional celebration sound (default enabled); score eligibility timing TBD-010. Random scores are not measured vocals.
 8. If score disabled or ineligible, no fake score; continue transition.
 9. If pending songs exist, commit next and repeat countdown. Otherwise TV-11 idle.
-10. New reservation while idle does not auto-start; explicit host Start again.
+10. After the queue runs out, automatically repeat the countdown when a pending reservation and ready approved display are both available.
 
 **Approved distribution:** 70–79 3%, 80–84 7%, 85–89 20%, 90–94 35%, 95–99 33%, 100 2%. One stored score per completed eligible performance is proposed integrity convention, not yet a final scoring contract.
 

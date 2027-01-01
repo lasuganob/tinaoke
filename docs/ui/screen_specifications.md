@@ -111,7 +111,7 @@ Show the active browser and platform estimate in Playback with icon-only playbac
 
 | Control | Presentation / outcome |
 |---|---|
-| Start | Explicitly start sequence when applicable; no implicit start after idle. |
+| Start | Required initially and after host Stop. |
 | Pause / Resume | Show appropriate control to acknowledged state; pending while command executes. |
 | Restart | Request restart current song; exact allowed states TBD-017. |
 | Skip | SH-03 confirm; mark skipped and advance. |
@@ -161,7 +161,7 @@ Show the active browser and platform estimate in Playback with icon-only playbac
 ### SNG-01 — Home (R10)
 
 **Content hierarchy:** current room context, next personal turn card (position and song), find song button, current playback bar, bottom nav. Optional current-room recent performances only as proposed; no extra history product expansion.  
-**States:** no pending personal song → Find a song; next singer → highlighted banner; current singer → It's your turn and contextual Stop My Song; stale/offline → reconnecting, suppress unreliable positions; room idle → waiting for host.  
+**States:** no pending personal song → Find a song; next singer → highlighted banner; current singer → It's your turn and contextual Stop My Song; stale/offline → reconnecting, suppress unreliable positions; room idle → waiting for a song, ready TV or host Start as applicable.
 **Acceptance:** accurate next turn after priority/reorder; no auto navigation; no playback controls for another singer.
 
 ### SNG-02 — Search (R11)
@@ -200,7 +200,7 @@ Before approval, show the room code and “Waiting for host approval”. Show re
 
 | ID | Presentation state | Required visible information / interaction | Transition or constraint |
 |---|---|---|---|
-| TV-01 | Waiting/ready | Room name/code, real join QR, waiting for host, next pending if applicable | Explicit host Start, no auto-start on new reservations |
+| TV-01 | Waiting/ready | Room name/code, real join QR, waiting for host, next pending if applicable | Host Start for initial playback and after host Stop |
 | TV-02 | Announcement/countdown | Committed singer name/color, song title, next reservation if available and large authoritative remaining seconds | 3–10 sec, default 5; priority cannot replace singer |
 | TV-03 | Loading | Full-viewport player loading | Confirm actual playback; no fake progress or advance |
 | TV-04 | Playing | Only the official player fills the viewport, with no app header, footer or overlay | Actual confirmed end, stop/skip or interpreted error |
@@ -210,7 +210,7 @@ Before approval, show the room code and “Waiting for host approval”. Show re
 | TV-08 | Song error | Safe error reason, waiting for host retry/skip | With host present require decision; absent-host timeout exception only after policy resolved |
 | TV-09 | Recovery | Display interrupted, queue preserved, waiting for host restart/skip | No assumed completion; distinct from TV-08 |
 | TV-10 | Autoplay blocked | Visible local Start/Resume action where required by browser | User activation, not host-independent queue command |
-| TV-11 | Idle | Queue empty or session stopped, invite/reserve guidance and host Start required | New reserve alone does not auto-play |
+| TV-11 | Idle | Show invite and reservation guidance | Automatically count down on refill with a ready TV unless the room is new or the host stopped playback |
 | TV-12 | Closed/denied | Session ended or generic no authority message; stop execution | No reopen, no subsequent song launch |
 
 Additional connection presentations: authorizing, disconnected/reconnecting, unsupported. Timing, event/state mapping, and transfer fences are architectural/domain concerns, not local TV timer assumptions. Score sound is optional host setting, original or authorized asset, no overlapping YouTube audio. No microphone capture, pitch analysis or scoring claim.

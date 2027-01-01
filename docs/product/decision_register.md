@@ -26,7 +26,7 @@ Related files: [requirements](requirements.md), [feature scope](feature_scope.md
 | D10 | Limits | Unlimited reservations; no product-level count cap. |
 | D11 | Duplicate policy | Warn and require confirmation. |
 | D12 | Singer permissions | Add songs, remove own pending songs, stop own playing song. |
-| D13 | Advancement | Automatic on confirmed end; manual skip; explicit start after idle. |
+| D13 | Advancement | Owner revision 2027-01-01. Host starts the first song and restarts after Stop. Advance on confirmed end or skip. When a running queue empties, automatically count down the next reservation once an approved display is ready. |
 | D14 | Failure | Display error and require confirmed skip; refined by BR04 and BR10. |
 | D15 | Recovery | Restore queue; interrupted song recovery per UX13. |
 | D16 | Search | Explicit-submit search, compliant cache, URL fallback. |
